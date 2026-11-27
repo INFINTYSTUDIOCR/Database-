@@ -69,7 +69,7 @@
 <script src="js/jill-quiz.js?v=20260814refresh"></script>
 <script src="js/tts-chunks.js?v=20261029voice"></script>
 <script src="js/nexora-stream-voice.js?v=20260814refresh"></script>
-<script src="js/ptt-mic.js?v=20261029mic10"></script>
+<script src="js/ptt-mic.js?v=20261127mic"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -892,6 +892,7 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
   <div class="portal-nav-item" data-tab="news" onclick="switchPortalTab('news')"><i class="ti ti-news"></i>News</div>
   <div class="portal-nav-item" data-tab="jill" id="nav-jill" style="display:none;" onclick="switchPortalTab('jill')"><i class="ti ti-message-circle"></i>Jill</div>
   <div class="portal-nav-item" data-tab="alice" id="nav-alice" style="display:none;" onclick="switchPortalTab('alice')"><i class="ti ti-robot"></i>Alice</div>
+  <div class="portal-nav-item" data-tab="nexora-exam" id="nav-nexora-exam" style="display:none;" onclick="switchPortalTab('nexora-exam')"><i class="ti ti-plane"></i>Nexora Simulation</div>
   <div class="portal-nav-item" data-tab="claire" id="nav-claire" style="display:none;" onclick="switchPortalTab('claire')"><i class="ti ti-headphones"></i>Claire</div>
   <div class="portal-nav-item" data-tab="nexora" id="nav-nexora" style="display:none;" onclick="switchPortalTab('nexora');setTimeout(function(){ ensureNexoraTab(window._currentStudent); },100);"><i class="ti ti-sparkles"></i>Nexora</div>
 </div>
@@ -1149,6 +1150,7 @@ function switchPortalTab(tab){
   if(tab === 'jill' && s && !studentJillTabOn(s)) tab = 'progreso';
   if(tab === 'claire' && s && !studentClaireOn(s)) tab = 'progreso';
   if(tab === 'nexora' && s && !studentNexoraOn(s)) tab = 'progreso';
+  if(tab === 'nexora-exam' && s && !portalStudentIsJosue(s)) tab = 'progreso';
   var prevTab = window._activePortalTab || 'progreso';
   if(tab !== prevTab && prevTab) window._portalPrevTab = prevTab;
   if(tab !== 'alice' && prevTab === 'alice'){
@@ -1179,6 +1181,7 @@ function switchPortalTab(tab){
   }
   if(tab==='jill') renderJill();
   if(tab==='claire') renderClaire();
+  if(tab==='nexora-exam') mountJosueExaminer();
   if(tab==='progreso'){
     var ps = CURRENT_STUDENT || window._currentStudent || window._portalStudent;
     if(ps) setTimeout(function(){ initPortalLiveCharts(ps); },80);
@@ -1623,6 +1626,7 @@ function showPortal(s){
     +'<div class="tab-pane" id="tp-news">'+newsHtml+'</div>'
     +'<div class="tab-pane" id="tp-jill"><div id="jill-root"></div></div>'
     +'<div class="tab-pane" id="tp-alice"><div id="alice-root"></div></div>'
+    +'<div class="tab-pane" id="tp-nexora-exam"><iframe id="josue-exam-frame" title="Nexora Simulation" style="width:100%;min-height:calc(100vh - 96px);border:0;border-radius:12px;background:#f4f1ea;"></iframe></div>'
     +'<div class="tab-pane" id="tp-claire"><div id="claire-root"></div></div>'
     +'<div class="tab-pane" id="tp-nexora"><div id="nexora-root">'
     +'<div style="background:linear-gradient(135deg,#0a0a0f,#1a1a28);border-radius:12px;padding:1.5rem;color:white;border:1px solid rgba(245,166,35,0.2);">'
@@ -2929,8 +2933,10 @@ function syncJillNavLabel(s){
 
 async function checkNexoraAccess(s){
   var nexoraNav = document.getElementById('nav-nexora');
+  var examNav = document.getElementById('nav-nexora-exam');
+  if(examNav) examNav.style.display = portalStudentIsJosue(s) ? 'flex' : 'none';
   if(nexoraNav){
-    if(!studentPortalAccessOk(s) || !studentNexoraOn(s)){
+    if(!studentPortalAccessOk(s) || !studentNexoraOn(s) || portalStudentIsJosue(s)){
       nexoraNav.style.display='none';
     } else {
       nexoraNav.style.display='flex';
@@ -5950,6 +5956,16 @@ async function sendAliceMessage(micText){
 }
 
 
+function portalStudentIsJosue(s){
+  var n=String((s&&s.info&&s.info.name)||(s&&s.name)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
+  return n==='josue sanchez'||n.indexOf('josue sanchez ')===0;
+}
+function mountJosueExaminer(){
+  var student=window._currentStudent||window._portalStudent||CURRENT_STUDENT;
+  if(!portalStudentIsJosue(student)) return;
+  var frame=document.getElementById('josue-exam-frame');
+  if(frame && !frame.getAttribute('src')) frame.src='josue-examen.html';
+}
 function openNexoraLegacy(){
   var student = window._currentStudent || window._portalStudent || CURRENT_STUDENT;
   if(!studentNexoraOn(student)){
@@ -5983,7 +5999,7 @@ function openNexoraLegacy(){
       ));
     }catch(e){}
   }
-  window.open('nexora-legacy.html?v=20260702restore','_blank');
+  window.open('nexora-legacy.html?v=20261111cap','_blank');
 }
 function openNexoraLab(){ return openNexoraLegacy(); }
 
@@ -7248,6 +7264,10 @@ function startNexoraTimer(){
       _nxState.talkSeconds++;
     }
     var total = Math.floor((Date.now()-_nxState.callStart)/1000);
+    if(total >= 15 * 60){
+      nexoraEndCall(false);
+      return;
+    }
     var min = Math.floor(total/60);
     var sec = String(total%60).padStart(2,'0');
     var el = document.getElementById('nx-timer');

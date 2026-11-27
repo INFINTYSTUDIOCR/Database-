@@ -92,6 +92,9 @@ var PttMic = (function () {
     var sessionId = 0;
     var restartFails = 0;
     var downPointerId = null;
+    var micLive = false;
+    var micLiveAt = 0;
+    var pressAt = 0;
     var srSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
     btn.style.touchAction = 'none';
@@ -185,11 +188,13 @@ var PttMic = (function () {
         r.ondataavailable = function (ev) { if (ev.data && ev.data.size) srv.chunks.push(ev.data); };
         r.onerror = function () { if (sid === srv.sid) srvFail('start-failed'); };
         srv.rec = r;
-        try { r.start(250); } catch (e3) {
+        try { r.start(); } catch (e3) {
           srvFail('start-failed');
           return;
         }
         srv.startedAt = Date.now();
+        var stOpen = document.getElementById(opts.statusId || 'alice-status');
+        if (stOpen) stOpen.textContent = 'Grabando… tocá otra vez para enviar.';
       }).catch(function (err) {
         if (sid !== srv.sid || !srv.holding) return;
         var name = err && err.name;
@@ -205,22 +210,27 @@ var PttMic = (function () {
 
     function srvStop(send) {
       if (!srv.holding) return;
+      var r = srv.rec;
+      // Tap or the permission sheet lifts the finger before the recorder exists.
+      if (send && !r) return;
+      var heldMs = r ? (Date.now() - srv.startedAt) : 0;
+      if (send && r && heldMs < 450) {
+        var stEarly = document.getElementById(opts.statusId || 'alice-status');
+        if (stEarly) stEarly.textContent = 'Grabando… tocá otra vez para enviar.';
+        return;
+      }
       srv.holding = false;
       clearTimeout(srv.timer);
       srv.timer = null;
       ui(false);
       try { btn.classList.remove('ptt-active'); } catch (e) {}
-      var r = srv.rec;
       srv.rec = null;
       if (!r) {
-        // Released before the mic opened (quick tap or first-time permission prompt).
         srv.sid++;
         srvStopTracks();
-        if (send && typeof opts.onEmpty === 'function') opts.onEmpty();
         return;
       }
-      var heldMs = Date.now() - srv.startedAt;
-      if (!send || heldMs < 350) {
+      if (!send) {
         try {
           r.ondataavailable = null;
           r.onstop = null;
@@ -228,17 +238,16 @@ var PttMic = (function () {
         } catch (e2) {}
         srvStopTracks();
         srv.chunks = [];
-        if (send && typeof opts.onEmpty === 'function') opts.onEmpty();
         return;
       }
       srv.sending = true;
       try { btn.classList.add('ptt-busy'); } catch (e3) {}
       if (typeof opts.onBusy === 'function') opts.onBusy(true);
       r.onstop = function () {
-        srvStopTracks();
         var blob = new Blob(srv.chunks, { type: srv.mime || 'audio/webm' });
         srv.chunks = [];
-        if (!blob.size || blob.size < 600) {
+        srvStopTracks();
+        if (!blob.size || (blob.size < 800 && heldMs < 350)) {
           srvDone();
           if (typeof opts.onEmpty === 'function') opts.onEmpty();
           return;
@@ -246,7 +255,10 @@ var PttMic = (function () {
         srvUpload(blob);
       };
       try {
-        if (r.state !== 'inactive') r.stop();
+        if (r.state !== 'inactive') {
+          try { if (typeof r.requestData === 'function') r.requestData(); } catch (eReq) {}
+          r.stop();
+        }
         else r.onstop();
       } catch (e4) {
         srvFail('start-failed');
@@ -504,6 +516,7 @@ var PttMic = (function () {
       killRec(true);
       active = false;
       holding = false;
+      micLive = false;
       stopLock = false;
       restartFails = 0;
       if (cancelSend) wantSend = false;
@@ -563,6 +576,13 @@ var PttMic = (function () {
       r.lang = (typeof opts.lang === 'function') ? (opts.lang() || 'en-US') : (opts.lang || 'en-US');
       r.interimResults = true;
       r.continuous = true;
+      r.onstart = function () {
+        if (sid !== sessionId) return;
+        micLive = true;
+        micLiveAt = Date.now();
+        var stOpen = document.getElementById(opts.statusId || 'alice-status');
+        if (stOpen) stOpen.textContent = 'Grabando… tocá otra vez para enviar.';
+      };
       r.onresult = function (ev) {
         if (sid !== sessionId) return;
         lastResults = ev;
@@ -614,6 +634,12 @@ var PttMic = (function () {
 
     function stop(send) {
       if (!holding && !active && !rec && !wantSend && !sendTimer && !restartTimer && !stopLock) return;
+      // Tap, or the permission sheet, lifts the finger before the mic is open.
+      // Do not throw the take away. The next tap sends.
+      if (send && holding && !stopLock) {
+        if (!micLive && (Date.now() - pressAt) < 1500) return;
+        if (micLive && (Date.now() - micLiveAt) < 450) return;
+      }
       // Second release while finishing STT: force complete instead of ignoring (fixes frozen mic)
       if (send && stopLock) {
         clearRestartTimer();
@@ -624,6 +650,7 @@ var PttMic = (function () {
       }
 
       holding = false;
+      micLive = false;
       clearMaxHold();
 
       if (send) {
@@ -676,6 +703,8 @@ var PttMic = (function () {
 
       sessionId++;
       clearMaxHold();
+      pressAt = Date.now();
+      micLive = false;
       resetSession(true);
       clearSendTimer();
       unlockStop();
@@ -712,10 +741,19 @@ var PttMic = (function () {
       downPointerId = e.pointerId;
       try { btn.setPointerCapture(e.pointerId); } catch (e2) {}
       if (useServer()) {
-        if (srv.holding || srv.sending) { downPointerId = null; return; }
+        if (srv.sending) { downPointerId = null; return; }
+        if (srv.holding && srv.rec && (Date.now() - srv.startedAt) >= 450) {
+          srvStop(true);
+          return;
+        }
+        if (srv.holding) return;
         if (typeof opts.canStart === 'function' && !opts.canStart()) { downPointerId = null; return; }
         if (typeof opts.onBeforeStart === 'function') opts.onBeforeStart();
         srvStart();
+        return;
+      }
+      if (holding && micLive && (Date.now() - micLiveAt) >= 450) {
+        stop(true);
         return;
       }
       start(e);

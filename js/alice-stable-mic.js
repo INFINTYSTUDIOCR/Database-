@@ -48,7 +48,10 @@ var AliceStableMic = (function () {
     var pointerId = null;
     var maxHoldTimer = null;
     var sessionId = 0;
+    var live = false;
+    var liveAt = 0;
     var statusId = opts.statusId || 'alice-status';
+    var MAX_HOLD_MS = Number(opts.maxHoldMs) || 90000;
 
     function setUi(listening) {
       try { btn.classList.toggle('ptt-active', !!listening); } catch (e) {}
@@ -70,6 +73,7 @@ var AliceStableMic = (function () {
 
     function killRecorder() {
       clearMaxHold();
+      live = false;
       if (media) {
         try {
           media.ondataavailable = null;
@@ -84,6 +88,7 @@ var AliceStableMic = (function () {
 
     function fail(code) {
       holding = false;
+      live = false;
       sending = false;
       killRecorder();
       setUi(false);
@@ -99,6 +104,8 @@ var AliceStableMic = (function () {
         try { btn.setPointerCapture(pointerId); } catch (eCap) {}
       }
       holding = true;
+      live = false;
+      liveAt = 0;
       chunks = [];
       sessionId += 1;
       var mySession = sessionId;
@@ -145,17 +152,34 @@ var AliceStableMic = (function () {
       };
       media.onerror = function () { fail('start-failed'); };
       try {
-        media.start(250);
+        media.start();
       } catch (eStart) {
         fail('start-failed');
         return;
       }
+      live = true;
+      liveAt = Date.now();
       clearMaxHold();
+      maxHoldTimer = setTimeout(function () {
+        if (holding) endHold(true);
+      }, MAX_HOLD_MS);
+      var stOpen = document.getElementById(statusId);
+      if (stOpen) stOpen.textContent = 'Grabando… tocá otra vez para enviar.';
     }
 
     function endHold(fromTimer) {
       if (!holding) return;
+      // Finger up before the recorder exists (tap, or the permission sheet).
+      // Keep the open going. A later tap sends.
+      if (!live) return;
+      if (!fromTimer && (Date.now() - liveAt) < 450) {
+        var stEarly = document.getElementById(statusId);
+        if (stEarly) stEarly.textContent = 'Grabando… tocá otra vez para enviar.';
+        return;
+      }
+      var recordedMs = Date.now() - liveAt;
       holding = false;
+      live = false;
       clearMaxHold();
       setUi(false);
       var rec = media;
@@ -175,10 +199,10 @@ var AliceStableMic = (function () {
         : (opts.busyText || 'Transcribiendo con Alice STT…');
 
       rec.onstop = function () {
-        stopTracks();
         var blob = new Blob(chunks, { type: mime || 'audio/webm' });
         chunks = [];
-        if (!blob.size || blob.size < 400) {
+        stopTracks();
+        if (!blob.size || (blob.size < 800 && recordedMs < 350)) {
           sending = false;
           try { btn.classList.remove('ptt-busy'); } catch (e1) {}
           if (typeof opts.onEmpty === 'function') opts.onEmpty();
@@ -188,8 +212,10 @@ var AliceStableMic = (function () {
         uploadBlob(blob);
       };
       try {
-        if (rec.state === 'recording' || rec.state === 'paused') rec.stop();
-        else rec.onstop();
+        if (rec.state === 'recording' || rec.state === 'paused') {
+          try { if (typeof rec.requestData === 'function') rec.requestData(); } catch (eReq) {}
+          rec.stop();
+        } else rec.onstop();
       } catch (eStop) {
         sending = false;
         try { btn.classList.remove('ptt-busy'); } catch (e2) {}
@@ -254,6 +280,11 @@ var AliceStableMic = (function () {
 
     function onPointerDown(ev) {
       if (ev.button != null && ev.button !== 0) return;
+      if (holding && live && (Date.now() - liveAt) >= 450) {
+        if (ev.cancelable) ev.preventDefault();
+        endHold(false);
+        return;
+      }
       if (ev.cancelable) ev.preventDefault();
       startHold(ev);
     }
