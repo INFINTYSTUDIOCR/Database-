@@ -114,7 +114,7 @@
       mic.textContent = 'Hablar';
     }
     if (state.recog) {
-      try { state.recog.onresult = null; state.recog.onend = null; state.recog.stop(); } catch (e) {}
+      try { state.recog.onresult = null; state.recog.onend = null; state.recog.onerror = null; state.recog.stop(); } catch (e) {}
       state.recog = null;
     }
   }
@@ -242,8 +242,8 @@
     var recog = new SR();
     state.recog = recog;
     recog.lang = 'en-US';
-    recog.interimResults = false;
-    recog.continuous = false;
+    recog.interimResults = true;
+    recog.continuous = true;
     var mic = $('nxu-mic');
     if (mic) {
       mic.classList.add('on');
@@ -256,13 +256,21 @@
       for (var i = 0; i < event.results.length; i++) said += event.results[i][0].transcript;
       if (said.trim()) pushLine('student', said.trim());
     };
-    recog.onerror = function () {
+    recog.onerror = function (ev) {
+      var code = ev && ev.error;
+      if (code === 'no-speech' || code === 'aborted' || code === 'network') return;
       stopListen();
       setStatus('No se escuchó. Tocá Hablar otra vez.');
     };
     recog.onend = function () {
-      stopListen();
-      if (state.transcript.length) setStatus('Quedó en la transcripción.');
+      if (!state.listening || state.recog !== recog) return;
+      try { recog.start(); } catch (e) {
+        setTimeout(function () {
+          if (state.listening && state.recog === recog) {
+            try { recog.start(); } catch (e2) {}
+          }
+        }, 80);
+      }
     };
     try { recog.start(); } catch (e) {
       stopListen();

@@ -27,7 +27,7 @@
 <script src="js/nexora-simulation-program.js"></script>
 <script src="js/daily-inspiration.js"></script>
 <script src="js/tts-chunks.js?v=20261029voice"></script>
-<script src="js/ptt-mic.js?v=20261029mic10"></script>
+<script src="js/ptt-mic.js?v=20261127mic"></script>
 <script src="js/alice-progress.js?v=20260814refresh"></script>
 <script src="js/alice-badges-cefr.js"></script>
 <script src="js/alice-pronunciation.js"></script>
@@ -994,12 +994,17 @@ function copyPortalCredentials(target, source){
   if(source.portalCredsCreatedAt) target.portalCredsCreatedAt = source.portalCredsCreatedAt;
   return target;
 }
+function portalUserFromName(name, fallback){
+  var folded = String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  var parts = folded.split(/\s+/).filter(Boolean);
+  var user = ((parts[0]||'')+(parts[1]?'.'+parts[1]:'')).replace(/[^a-z.]/g,'');
+  return user || fallback;
+}
 async function ensurePortalCredentialsForStudent(sid, s){
   copyPortalCredentials(s, await dbGetStudent(sid));
   if(s.portalUser && s.portalPass) return { s: s, created: false };
   var name = (s.info&&s.info.name)||'';
-  var parts = name.split(' ');
-  s.portalUser = ((parts[0]||'')+(parts[1]?'.'+parts[1]:'')).toLowerCase().replace(/[^a-z.]/g,'') || ('estudiante'+sid);
+  s.portalUser = portalUserFromName(name, 'estudiante'+sid);
   var chars='abcdefghjkmnpqrstuvwxyz23456789';
   s.portalPass=''; for(var i=0;i<8;i++) s.portalPass+=chars[Math.floor(Math.random()*chars.length)];
   s.portalCredsCreatedAt = new Date().toISOString();
@@ -4434,8 +4439,7 @@ function renderPortalAccessCard(s, id, isMaster){
 async function generatePortalCredentials(id){
   var s = DB[id]; if(!s) return;
   var name = (s.info&&s.info.name)||'';
-  var parts = name.split(' ');
-  var user = ((parts[0]||'')+(parts[1]?'.'+parts[1]:'')).toLowerCase().replace(/[^a-z.]/g,'') || ('estudiante'+id);
+  var user = portalUserFromName(name, 'estudiante'+id);
   var chars='abcdefghjkmnpqrstuvwxyz23456789';
   var pass=''; for(var i=0;i<8;i++) pass+=chars[Math.floor(Math.random()*chars.length)];
 
@@ -7801,7 +7805,7 @@ function previewNexora(s){
     localStorage.setItem('nexora_force_scenario', JSON.stringify(NEXORA_SIM_PROGRAM.programToScenario(cfg)));
   }
   localStorage.setItem('nexora_agent', SESSION.name||'Trainer');
-  window.open('nexora-legacy.html?v=20260702restore','NexoraPreview','width=1200,height=800,resizable=yes');
+  window.open('nexora-legacy.html?v=20261111cap','NexoraPreview','width=1200,height=800,resizable=yes');
 }
 
 // ── FEATURE 1: KB UPLOAD — Archivos e imágenes ────────────

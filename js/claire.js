@@ -120,33 +120,46 @@ function claireTtsFlush() {
 }
 
 function toggleMic() {
-  if (_micOn) { stopMic(); return; }
+  if (_micOn) {
+    var inp = document.getElementById('ci');
+    var text = inp && inp.value.trim();
+    stopMic();
+    if (text) sendClaire();
+    return;
+  }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Usá Chrome para el micrófono'); return; }
   if (window._ca) window._ca.pause();
   _mic = new SR();
-  _mic.lang = 'es-CR'; _mic.interimResults = true; _mic.continuous = false;
+  _mic.lang = 'es-CR'; _mic.interimResults = true; _mic.continuous = true;
   _micOn = true;
   var btn = document.getElementById('cmb');
   if (btn) { btn.style.background='rgba(239,68,68,0.2)'; btn.style.borderColor='#EF4444'; }
   var vi = document.getElementById('cvi');
   if (vi) vi.style.display = 'flex';
+  var recog = _mic;
   _mic.onresult = function(e) {
     var t = Array.from(e.results).map(function(r){ return r[0].transcript; }).join('');
     var inp = document.getElementById('ci');
     if (inp) inp.value = t;
   };
   _mic.onend = function() {
-    stopMic();
-    var inp = document.getElementById('ci');
-    if (inp && inp.value.trim()) sendClaire();
+    if (!_micOn || _mic !== recog) return;
+    try { recog.start(); } catch (e) {}
   };
-  _mic.onerror = function() { stopMic(); };
+  _mic.onerror = function(e) {
+    var code = e && e.error;
+    if (code === 'no-speech' || code === 'aborted' || code === 'network') return;
+    stopMic();
+  };
   _mic.start();
 }
 
 function stopMic() {
-  if (_mic) { try { _mic.stop(); } catch(e){} }
+  if (_mic) {
+    try { _mic.onend = null; _mic.onerror = null; _mic.stop(); } catch(e){}
+  }
+  _mic = null;
   _micOn = false;
   var btn = document.getElementById('cmb');
   if (btn) { btn.style.background='rgba(123,77,255,0.08)'; btn.style.borderColor='rgba(123,77,255,0.2)'; }

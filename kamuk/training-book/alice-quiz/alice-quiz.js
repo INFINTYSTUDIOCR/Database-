@@ -119,7 +119,7 @@
     state.listening = false;
     resetMicButton();
     if (state.recog) {
-      try { state.recog.onresult = null; state.recog.onend = null; state.recog.stop(); } catch (e) {}
+      try { state.recog.onresult = null; state.recog.onend = null; state.recog.onerror = null; state.recog.stop(); } catch (e) {}
       state.recog = null;
     }
   }
@@ -193,9 +193,10 @@
     state.recog = recog;
     recog.lang = 'en-US';
     recog.interimResults = true;
-    recog.continuous = false;
+    recog.continuous = true;
     recog.maxAlternatives = 1;
     var finalText = '';
+    state.heard = '';
     var btn = $('aq-mic');
     if (btn) {
       btn.classList.add('listening');
@@ -209,19 +210,24 @@
         chunk += ev.results[i][0].transcript;
         if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + ' ';
       }
-      if ($('aq-heard')) $('aq-heard').textContent = 'Escuchando: “' + (finalText || chunk).trim() + '”';
+      state.heard = (finalText || chunk).trim();
+      if ($('aq-heard')) $('aq-heard').textContent = 'Escuchando: “' + state.heard + '”';
     };
-    recog.onerror = function () {
+    recog.onerror = function (ev) {
+      var code = ev && ev.error;
+      if (code === 'no-speech' || code === 'aborted' || code === 'network') return;
       stopListen();
       setStatus('No se escuchó bien. Tocá Hablar de nuevo.');
     };
     recog.onend = function () {
-      state.listening = false;
-      state.recog = null;
-      resetMicButton();
-      var t = finalText.trim();
-      if (t) onHeard(t);
-      else setStatus('No capturé audio. Tocá Hablar otra vez.');
+      if (!state.listening || state.recog !== recog) return;
+      try { recog.start(); } catch (e) {
+        setTimeout(function () {
+          if (state.listening && state.recog === recog) {
+            try { recog.start(); } catch (e2) {}
+          }
+        }, 80);
+      }
     };
     try { recog.start(); } catch (e) {
       stopListen();
@@ -292,7 +298,13 @@
     STORAGE_KEY = opts.storageKey || STORAGE_KEY;
     if ($('aq-start')) $('aq-start').onclick = start;
     if ($('aq-mic')) $('aq-mic').onclick = function () {
-      if (state.listening) { stopListen(); setStatus('Micrófono detenido.'); return; }
+      if (state.listening) {
+        var heard = String(state.heard || '').trim();
+        stopListen();
+        if (heard) onHeard(heard);
+        else setStatus('No capturé audio. Tocá Hablar otra vez.');
+        return;
+      }
       startListen();
     };
     if ($('aq-next')) $('aq-next').onclick = nextTurn;

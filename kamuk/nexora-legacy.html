@@ -16,7 +16,7 @@
 <script src="https://studioinfinitycr.com/js/nexora-scenario-bank.js?v=20260702restore"></script>
 <script src="https://studioinfinitycr.com/js/nexora-scenario-rotate.js?v=20260702restore"></script>
 <script src="https://studioinfinitycr.com/js/nexora-stream-voice.js?v=20260702restore"></script>
-<script src="js/ptt-mic.js?v=20261029mic10"></script>
+<script src="js/ptt-mic.js?v=20261127mic"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -824,6 +824,7 @@ function restoreNexoraLabTimer(timerElId, talkSecs){
   _nx.callStart=Date.now()-((talkSecs||0)*1000);
   if(_nx.callTimer) clearInterval(_nx.callTimer);
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var el=document.getElementById(timerElId);
@@ -1096,8 +1097,29 @@ function saveNote(){
 }
 
 // ── TIMER ─────────────────────────────────────────────────────
+var NEXORA_MAX_SEC = 15 * 60;
+function nexoraCloseAtLimit(){
+  if(!_nx.active || !_nx.callStart || _nx._closingAtLimit) return false;
+  if(Math.floor((Date.now()-_nx.callStart)/1000) < NEXORA_MAX_SEC) return false;
+  _nx._closingAtLimit = true;
+  clearInterval(_nx.callTimer);
+  _nx.callTimer = null;
+  try{ if(typeof showToast==='function') showToast('15 minutes. This session is closed.'); }catch(e){}
+  try{
+    var screen = detectNexoraLabScreen();
+    if(screen==='interview') endInterview();
+    else if(screen==='meeting') endMeeting();
+    else if(screen==='corporate') endCorporate();
+    else if(screen==='stakeholder') endStakeholder();
+    else endCall(false);
+  } finally {
+    _nx._closingAtLimit = false;
+  }
+  return true;
+}
 function startTimer(){
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var t=Math.floor(total/60)+':'+String(total%60).padStart(2,'0');
@@ -1185,6 +1207,7 @@ function showInterviewDisplay(sc){
   participants.appendChild(you);
   _nx.callStart=Date.now(); _nx.active=true;
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var el=document.getElementById('iv-timer');
@@ -1226,6 +1249,7 @@ function showMeetingDisplay(sc){
   });
   _nx.callStart=Date.now(); _nx.active=true;
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var el=document.getElementById('mt-timer');
@@ -1345,6 +1369,7 @@ function showCorporateDisplay(sc){
 
   _nx.callStart = Date.now(); _nx.active = true;
   _nx.callTimer = setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total = Math.floor((Date.now()-_nx.callStart)/1000);
     var el = document.getElementById('corp-timer');
@@ -1418,6 +1443,7 @@ function showStakeholderDisplay(sc){
 
   _nx.callStart = Date.now(); _nx.active = true;
   _nx.callTimer = setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total = Math.floor((Date.now()-_nx.callStart)/1000);
     var el = document.getElementById('sh-timer');
@@ -1485,6 +1511,7 @@ function showStarInterviewDisplay(sc){
 
   _nx.callStart=Date.now(); _nx.active=true;
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var el=document.getElementById('iv-timer');
@@ -1874,6 +1901,7 @@ function showNegotiationDisplay(sc){
 
   _nx.callStart=Date.now(); _nx.active=true;
   _nx.callTimer=setInterval(function(){
+    if(nexoraCloseAtLimit()) return;
     if(!_nx.onHold) _nx.talkSecs++;
     var total=Math.floor((Date.now()-_nx.callStart)/1000);
     var el=document.getElementById('iv-timer');
