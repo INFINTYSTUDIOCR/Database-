@@ -1182,7 +1182,11 @@ function switchPortalTab(tab){
   }
   if(tab==='jill') renderJill();
   if(tab==='claire') renderClaire();
-  if(tab==='nexora-exam') mountJosueExaminer();
+  if(tab==='nexora-exam'){
+    if(portalStudentIsJosue(s)){ switchPortalTab('nexora'); return; }
+    mountJosueExaminer();
+  }
+  if(tab==='nexora' && portalStudentIsJosue(s)) mountJosueNexoraExam();
   if(tab==='progreso'){
     var ps = CURRENT_STUDENT || window._currentStudent || window._portalStudent;
     if(ps) setTimeout(function(){ initPortalLiveCharts(ps); },80);
@@ -2936,7 +2940,7 @@ function syncJillNavLabel(s){
 async function checkNexoraAccess(s){
   var nexoraNav = document.getElementById('nav-nexora');
   var examNav = document.getElementById('nav-nexora-exam');
-  if(examNav) examNav.style.display = portalStudentIsJosue(s) ? 'flex' : 'none';
+  if(examNav) examNav.style.display = 'none';
   if(nexoraNav){
     nexoraNav.style.display = studentNexoraOn(s) ? 'flex' : 'none';
   }
@@ -5962,13 +5966,23 @@ function portalStudentIsJosue(s){
   return n==='josue sanchez'||n.indexOf('josue sanchez ')===0;
 }
 function mountJosueExaminer(){
+  mountJosueNexoraExam();
+}
+function mountJosueNexoraExam(){
   var student=window._currentStudent||window._portalStudent||CURRENT_STUDENT;
   if(!portalStudentIsJosue(student)) return;
-  var frame=document.getElementById('josue-exam-frame');
-  if(frame && !frame.getAttribute('src')) frame.src='josue-examen.html?v=20261128rot';
+  var root=document.getElementById('nexora-root');
+  if(!root) return;
+  if(root.querySelector('iframe[data-josue-exam]')) return;
+  root.innerHTML='<iframe data-josue-exam="1" title="Nexora" src="josue-examen.html?v=20261128rot" style="width:100%;min-height:calc(100vh - 96px);border:0;border-radius:12px;background:#f4f1ea;"></iframe>';
 }
 function openNexoraLegacy(){
   var student = window._currentStudent || window._portalStudent || CURRENT_STUDENT;
+  if(portalStudentIsJosue(student)){
+    switchPortalTab('nexora');
+    mountJosueNexoraExam();
+    return;
+  }
   if(!studentNexoraOn(student)){
     if(student && !studentPortalAccessOk(student)){
       handleStudentSuspended();
@@ -7038,12 +7052,14 @@ function nexoraRestoreMessagesFromHistory(){
 }
 
 function ensureNexoraTab(s){
+  if(portalStudentIsJosue(s)){ mountJosueNexoraExam(); return; }
   var root = document.getElementById('nexora-scenario-display');
   if(!root || !root.querySelector('[data-nx-init]')) renderNexoraTab(s);
 }
 
 // ── NEXORA INIT ───────────────────────────────────────────────
 function renderNexoraTab(s, force){
+  if(portalStudentIsJosue(s)){ mountJosueNexoraExam(); return; }
   var root = document.getElementById('nexora-scenario-display');
   if(!root) return;
   if(!force && ((_nxState.active && _nxState.profile) || restoreNexoraRuntimeStorage())){
