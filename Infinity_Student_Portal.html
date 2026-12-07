@@ -1730,6 +1730,10 @@ function openInfinityHoldingsNexoraPractice(){
 function renderSimulationNexoraPanel(s){
   var body = document.getElementById('simulation-nexora-body');
   if(!body) return;
+  if(portalStudentIsJosue(s)){
+    body.innerHTML = '<div style="font-size:13px;color:var(--t2);line-height:1.55;">Versión única. Solo el examen de piloto, para practicar eso.</div>';
+    return;
+  }
   var on = studentNexoraOn(s);
   if(!on){
     body.innerHTML = '<div style="padding:12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:13px;color:#64748b;">'
@@ -5969,6 +5973,7 @@ function mountJosueExaminer(){
   mountJosueNexoraExam();
 }
 function mountJosueNexoraExam(){
+  // Versión única: solo Josué, solo este examen de práctica.
   var student=window._currentStudent||window._portalStudent||CURRENT_STUDENT;
   if(!portalStudentIsJosue(student)) return;
   var root=document.getElementById('nexora-root');
