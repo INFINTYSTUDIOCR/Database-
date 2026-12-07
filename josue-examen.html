@@ -3,82 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXORA Flight Protocol Examiner</title>
+<title>Nexora · Examen de piloto · Josue Sanchez</title>
 <script src="infinity-auth.js"></script>
 <script src="js/ptt-mic.js?v=20261127phone"></script>
 <style>
-  :root { color-scheme: light; }
+  :root {
+    --navy:#5B0FA8; --nm:#7C3AED; --nl:#F5EFFC; --off:#F7F5FC; --gl:#E5E0F0;
+    --text:#1B1230; --t2:#52476B; --t3:#8B82A3;
+    --grad:linear-gradient(90deg,#7C3AED,#D946EF 55%,#FF8A00);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f4f1ea; color: #1c1915; font: 16px/1.5 Georgia, "Times New Roman", serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 64px; }
-  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
-  h2 { font-size: 18px; margin: 18px 0 6px; }
-  .lede, .meta, li { color: #3f3a33; }
-  .card { background: #fff; border: 1px solid #e4ddd0; border-radius: 16px; padding: 20px; margin-top: 16px; }
-  .area { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a5a12; font-family: "Segoe UI", sans-serif; }
-  .prompt { font-size: 22px; margin: 8px 0 14px; }
-  .clock { font-family: "Segoe UI", sans-serif; font-size: 28px; font-weight: 700; }
-  textarea { width: 100%; min-height: 160px; border: 1px solid #d9d0c3; border-radius: 12px; padding: 12px; font: 16px/1.45 "Segoe UI", sans-serif; resize: vertical; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--off); color: var(--text); font: 15px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+  header { position: relative; height: 62px; display: flex; align-items: center; gap: 14px; padding: 0 1.25rem; background: #fff; border-bottom: 1px solid var(--gl); }
+  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--grad); }
+  .brand { font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+  .who { color: var(--t2); font-weight: 600; }
+  .rule { margin: 0; color: var(--t3); font-size: 13px; flex: 1; }
+  .call { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
+  .index { display: none; }
+  .sec { margin: 14px 8px 6px; font: 700 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--nm); }
+  button.q { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 8px 10px; font: 13px/1.35 Inter, sans-serif; color: var(--text); cursor: pointer; }
+  button.q.on { background: var(--nl); color: var(--navy); }
+  button.q.done { box-shadow: inset 3px 0 0 #16A34A; }
+  .stage { min-width: 0; display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; padding: 16px; }
+  .video { position: relative; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg,#2A0A55,#5B0FA8 55%,#7C3AED); color: #fff; min-height: 420px; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; box-shadow: 0 16px 40px -20px rgba(91,15,168,.7); }
+  .examiner { position: absolute; top: 16px; left: 16px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 8px 12px 8px 8px; }
+  .face { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: #fff; color: var(--navy); }
+  .examiner strong { display: block; font-size: 14px; }
+  .examiner span { font-size: 12px; opacity: .8; }
+  .live { margin-left: 8px; font-size: 12px; font-weight: 700; color: #BBF7D0; }
+  .self { position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,.28); border-radius: 12px; padding: 10px 12px; font-weight: 700; }
+  .prompt { margin: 0; font-size: 26px; line-height: 1.25; font-weight: 700; max-width: 34rem; }
+  .write { background: #fff; border: 1px solid var(--gl); border-radius: 18px; padding: 16px 16px 18px; overflow: auto; }
+  .meta { margin: 0 0 6px; color: var(--t2); font-size: 13px; }
+  .area { font: 700 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--nm); }
+  .clock { font: 700 28px/1 Inter, sans-serif; margin: 8px 0; color: var(--navy); }
+  textarea { width: 100%; min-height: 160px; border: 1.5px solid var(--gl); border-radius: 12px; padding: 12px; font: 16px/1.45 Inter, sans-serif; color: var(--text); background: var(--off); resize: vertical; }
+  textarea:focus { outline: none; border-color: var(--nm); background: #fff; box-shadow: 0 0 0 4px rgba(124,58,237,.14); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  button { border: 0; border-radius: 999px; padding: 12px 16px; font: 600 14px/1 "Segoe UI", sans-serif; cursor: pointer; }
-  button:disabled { opacity: .45; cursor: default; }
-  .primary { background: #1c1915; color: #fff; }
-  .read { background: #8a5a12; color: #fff; }
-  .ghost { background: transparent; border: 1px solid #d9d0c3; }
-  .note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f7f4ee; }
-  .note strong { font-family: "Segoe UI", sans-serif; letter-spacing: .04em; }
+  button.act { border: 0; border-radius: 10px; padding: 11px 14px; font: 700 13px/1 Inter, sans-serif; cursor: pointer; }
+  button.act:disabled { opacity: .45; cursor: default; }
+  .primary { background: linear-gradient(135deg,#7C3AED,#5B0FA8); color: #fff; }
+  .read { background: linear-gradient(135deg,#FF9A1F,#F97316); color: #fff; }
+  .ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--gl); }
+  .note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--nl); }
   .pass { background: #e7f6ec; }
   .fail { background: #fdecea; }
-  .progress { font-family: "Segoe UI", sans-serif; font-size: 13px; color: #5c564c; }
+  @media (max-width: 980px) {
+    .stage { grid-template-columns: 1fr; }
+    header { height: auto; flex-wrap: wrap; padding: 12px; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <p class="meta" id="gate">Comprobando acceso…</p>
-  <section id="welcome" hidden>
-    <h1>Welcome to NEXORA Flight Protocol Examiner</h1>
-    <p class="lede">Nexora es la examinadora. Josue es quien responde.</p>
-    <h2>En qué se basa</h2>
-    <ul>
-      <li>La entrevista de inglés para pilotos: trabajo, preparación, aproximación, estrés, y las llamadas de seguridad a ATC.</li>
-      <li>FAR/AIM 2020, el reglamento y los procedimientos.</li>
-      <li>Aviation Instructor’s Handbook, el criterio para decidir y explicar un riesgo.</li>
-      <li>Jeppesen Guided Flight Discovery, Instrument/Commercial, el curso de vuelo por instrumentos.</li>
-      <li>El PDF IFR Know it all solo indica la sección del FAR/AIM. Nexora no lo lee en voz alta.</li>
-    </ul>
-    <h2>Cómo examina</h2>
-    <ul>
-      <li>Cada pregunta da 3 minutos para escribir la respuesta en inglés.</li>
-      <li>Al cerrar el tiempo, Nexora analiza el inglés y el conocimiento. Las dos tienen que pasar.</li>
-      <li>Inglés fluido con una respuesta vaga o incorrecta no pasa. Una idea correcta en inglés que no se sostiene tampoco pasa.</li>
-      <li>Si inglés y conocimiento pasan, Josue lee en voz alta ese mismo texto.</li>
-      <li>La lectura se analiza igual: el inglés de lo que dijo y si la respuesta es la de un examen real. Tiene que ser el mismo texto.</li>
-      <li>La nota de la pregunta, y la de la ronda, es PASS o NO PASS.</li>
-    </ul>
-    <div class="row"><button class="primary" id="start-btn" type="button">Iniciar ronda</button></div>
-  </section>
-  <section id="exam" hidden>
-    <p class="progress" id="progress"></p>
-    <article class="card">
+<header>
+  <div class="brand">Nexora</div>
+  <div class="who">Examen de piloto · Josue Sanchez</div>
+  <p class="rule">Preguntas de la hoja de examen, del PDF IFR Know it all, del FAR/AIM 2020, del Jeppesen Instrument/Commercial y del Aviation Instructor’s Handbook. Josue escribe y después lo dice.</p>
+  <button class="act primary" id="new-round" type="button">Nueva ronda</button>
+</header>
+<div class="call">
+  <nav class="index" id="index" hidden aria-hidden="true"></nav>
+  <div class="stage">
+    <section class="video" aria-label="Entrevista con el examinador">
+      <div class="examiner">
+        <div class="face">N</div>
+        <div><strong>Nexora</strong><span>Examinadora</span></div>
+        <span class="live" id="exam-live">En llamada</span>
+      </div>
+      <div class="self">Josue Sanchez</div>
+      <h2 class="prompt" id="prompt"></h2>
+    </section>
+    <article class="write">
+      <p class="meta" id="progress"></p>
       <div class="area" id="area"></div>
       <div class="clock" id="clock">3:00</div>
-      <h2 class="prompt" id="prompt"></h2>
-      <textarea id="answer" placeholder="Escribí la respuesta completa en inglés. Se califica el inglés y el conocimiento."></textarea>
+      <textarea id="answer" placeholder="Escribí la respuesta completa en inglés. Después decila."></textarea>
       <div class="row">
-        <button class="primary" id="grammar-btn" type="button">Terminé de escribir</button>
-        <button class="read" id="read-btn" type="button" disabled>Mantener para leer</button>
+        <button class="act primary" id="grammar-btn" type="button">Terminé de escribir</button>
+        <button class="act read" id="read-btn" type="button" disabled>Mantener para decirla</button>
       </div>
       <div id="grammar-note"></div>
       <div id="reading-note"></div>
       <div class="row">
-        <button class="ghost" id="prev-btn" type="button">Anterior</button>
-        <button class="ghost" id="next-btn" type="button">Siguiente</button>
-        <button class="primary" id="final-btn" type="button">Nota de la ronda</button>
+        <button class="act ghost" id="prev-btn" type="button">Anterior</button>
+        <button class="act ghost" id="next-btn" type="button">Siguiente</button>
+        <button class="act primary" id="final-btn" type="button">Nota de la ronda</button>
       </div>
       <div id="final-note"></div>
     </article>
-  </section>
-</main>
+  </div>
+</div>
+<script src="js/nexora-exam-bank.js?v=20261128bank"></script>
 <script>
 (function () {
   var WRITE_SEC = 180;
@@ -110,8 +126,32 @@
 
   function current() { return questions[index]; }
   function slot(id) {
-    if (!answers[id]) answers[id] = { written: '', spoken: '', grammar: null, reading: null, locked: false };
+    if (!answers[id]) answers[id] = { written: '', spoken: '', grammar: null, reading: null };
     return answers[id];
+  }
+
+  function paintIndex() {
+    var root = document.getElementById('index');
+    var html = '';
+    var last = '';
+    questions.forEach(function (q, i) {
+      if (q.section !== last) {
+        last = q.section;
+        html += '<div class="sec">' + escapeHtml(q.section) + '</div>';
+      }
+      var s = slot(q.id);
+      var cls = 'q' + (i === index ? ' on' : '') + (s.grammar ? ' done' : '');
+      html += '<button type="button" class="' + cls + '" data-i="' + i + '">' + (i + 1) + '. ' + escapeHtml(q.prompt) + '</button>';
+    });
+    root.innerHTML = html;
+    root.querySelectorAll('button.q').forEach(function (btn) {
+      btn.onclick = function () {
+        stopTimer();
+        saveBox();
+        index = Number(btn.getAttribute('data-i'));
+        render();
+      };
+    });
   }
 
   function paintClock() {
@@ -143,12 +183,58 @@
     }, 1000);
   }
 
+  function saveBox() {
+    var q = current();
+    if (!q) return;
+    slot(q.id).written = document.getElementById('answer').value;
+  }
+
+  var spokenFor = '';
+  var examAudio = null;
+  var EXAMINER_VOICE = 'r1KmysJdVYZjJCm4mL3b';
+
+  function setLive(text) {
+    var el = document.getElementById('exam-live');
+    if (el) el.textContent = text;
+  }
+
+  function stopExaminer() {
+    if (examAudio) {
+      try { examAudio.pause(); } catch (e) {}
+      examAudio = null;
+    }
+  }
+
+  function speakExaminer(text, key) {
+    var line = String(text || '').trim();
+    if (!line || typeof infinityFetch !== 'function') return;
+    if (key && spokenFor === key) return;
+    if (key && key.indexOf('final-') !== 0) spokenFor = key;
+    stopExaminer();
+    setLive('Hablando');
+    infinityFetch('/nexora-tts', {
+      method: 'POST',
+      body: { text: line, voiceId: EXAMINER_VOICE }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('voz');
+      return r.blob();
+    }).then(function (blob) {
+      if (key && spokenFor !== key) return;
+      examAudio = new Audio(URL.createObjectURL(blob));
+      examAudio.onended = function () { setLive('En llamada'); };
+      return examAudio.play();
+    }).catch(function () {
+      setLive('En llamada');
+    });
+  }
+
   function render() {
     var q = current();
     if (!q) return;
     var s = slot(q.id);
-    document.getElementById('progress').textContent = 'Pregunta ' + (index + 1) + ' de ' + questions.length + ' · 3 minutos para escribir · se califica inglés y conocimiento';
-    document.getElementById('area').textContent = q.area;
+    speakExaminer(q.prompt, q.id);
+    document.getElementById('progress').textContent = 'Pregunta ' + (index + 1) + ' de ' + questions.length + ' · ' + q.section + ' · 3 minutos para escribir';
+    document.getElementById('area').textContent = q.source || q.area;
     document.getElementById('prompt').textContent = q.prompt;
     var box = document.getElementById('answer');
     box.value = s.written;
@@ -161,6 +247,7 @@
     document.getElementById('next-btn').disabled = index === questions.length - 1 || busy;
     note(document.getElementById('grammar-note'), s.grammar);
     note(document.getElementById('reading-note'), s.reading);
+    paintIndex();
     if (!s.grammar && !timer && !busy) startTimer();
     else if (s.grammar) { left = 0; paintClock(); }
   }
@@ -176,11 +263,11 @@
     var q = current();
     if (!q || busy) return;
     var s = slot(q.id);
-    if (s.grammar) return;
+    if (s.grammar && s.grammar.result === 'PASS') return;
     s.written = document.getElementById('answer').value.trim();
     stopTimer();
     if (!s.written) {
-      s.grammar = { result: 'NO PASS', why: 'Se acabó el tiempo sin una respuesta escrita.' };
+      s.grammar = { result: 'NO PASS', why: 'Se acabó el tiempo sin una respuesta escrita. Sin texto no hay inglés ni conocimiento.' };
       render();
       return;
     }
@@ -205,12 +292,6 @@
     slot(q.id).written = this.value;
   });
 
-  document.getElementById('start-btn').onclick = function () {
-    document.getElementById('welcome').hidden = true;
-    document.getElementById('exam').hidden = false;
-    render();
-  };
-
   document.getElementById('grammar-btn').onclick = function () {
     var s = slot(current().id);
     if (s.grammar && s.grammar.result === 'NO PASS') {
@@ -225,13 +306,14 @@
   };
 
   document.getElementById('prev-btn').onclick = function () {
-    if (index > 0) { stopTimer(); index--; render(); }
+    if (index > 0) { stopTimer(); saveBox(); index--; render(); }
   };
   document.getElementById('next-btn').onclick = function () {
-    if (index < questions.length - 1) { stopTimer(); index++; render(); }
+    if (index < questions.length - 1) { stopTimer(); saveBox(); index++; render(); }
   };
 
   document.getElementById('final-btn').onclick = async function () {
+    saveBox();
     var items = questions.map(function (q) {
       var s = slot(q.id);
       return { id: q.id, written: s.written, spoken: s.spoken };
@@ -239,7 +321,10 @@
     busy = true;
     render();
     try {
-      note(document.getElementById('final-note'), await post('/josue/examen/final', { items: items }));
+      var grade = await post('/josue/examen/final', { items: items });
+      note(document.getElementById('final-note'), grade);
+      setLive(grade && grade.result ? grade.result : 'En llamada');
+      speakExaminer('The interview is complete.', 'final-' + Date.now());
     } catch (e) {
       note(document.getElementById('final-note'), { result: 'NO PASS', why: e.message });
     }
@@ -263,7 +348,7 @@
         s.written = document.getElementById('answer').value.trim();
         s.spoken = String(spoken || '').trim();
         if (!s.spoken) {
-          note(document.getElementById('reading-note'), { result: 'NO PASS', why: 'No se oyó la lectura. Leé en voz alta el mismo texto. Sin esa lectura no se califica ni el inglés ni el conocimiento.' });
+          note(document.getElementById('reading-note'), { result: 'NO PASS', why: 'No se oyó la lectura. Leé en voz alta el mismo texto.' });
           return;
         }
         busy = true;
@@ -279,28 +364,88 @@
     });
   }
 
-  async function boot() {
-    var gate = document.getElementById('gate');
-    try {
-      var access = await infinityFetch('/josue/examen/access');
-      if (!access.ok) {
-        gate.textContent = 'Este examen no está disponible.';
-        return;
-      }
-      var list = await infinityFetch('/josue/examen/questions');
-      var data = await list.json();
-      questions = (data && data.questions) || [];
-      if (!list.ok || !questions.length) {
-        gate.textContent = 'Este examen no está disponible.';
-        return;
-      }
-      gate.hidden = true;
-      document.getElementById('welcome').hidden = false;
-    } catch (e) {
-      gate.textContent = 'Este examen no está disponible.';
+  var ROUND_DRAW = { 'Hoja de examen': 6, 'FAR/AIM 2020': 4, 'Jeppesen': 3, 'Handbook': 2, 'Fraseología': 2, 'Llamadas': 2 };
+  var SERIES_KEY = 'josue-exam-used-series';
+
+  function randomizer(list) {
+    var copy = list.slice();
+    var values = new Uint32Array(copy.length);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(values);
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = (window.crypto && window.crypto.getRandomValues) ? (values[i] % (i + 1)) : Math.floor(Math.random() * (i + 1));
+      var hold = copy[i];
+      copy[i] = copy[j];
+      copy[j] = hold;
     }
+    return copy;
   }
-  boot();
+
+  function seriesKey(rows) {
+    return rows.map(function (q) { return q.id; }).sort().join('|');
+  }
+
+  function usedSeries() {
+    try { return JSON.parse(localStorage.getItem(SERIES_KEY) || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function rememberSeries(key) {
+    var used = usedSeries();
+    if (used.indexOf(key) < 0) used.push(key);
+    localStorage.setItem(SERIES_KEY, JSON.stringify(used));
+  }
+
+  function localDraw() {
+    var bank = window.NEXORA_EXAM_BANK || [];
+    var by = {};
+    bank.forEach(function (q) {
+      if (!by[q.section]) by[q.section] = [];
+      by[q.section].push(q);
+    });
+    var banned = {};
+    usedSeries().forEach(function (key) { banned[key] = true; });
+    var drawn = [];
+    var key = '';
+    for (var attempt = 0; attempt < 200; attempt++) {
+      drawn = [];
+      Object.keys(ROUND_DRAW).forEach(function (section) {
+        drawn = drawn.concat(randomizer(by[section] || []).slice(0, ROUND_DRAW[section]));
+      });
+      drawn = randomizer(drawn);
+      key = seriesKey(drawn);
+      if (!banned[key]) break;
+    }
+    if (banned[key]) {
+      localStorage.removeItem(SERIES_KEY);
+      return localDraw();
+    }
+    rememberSeries(key);
+    return drawn;
+  }
+
+  async function startRound() {
+    if (busy) return;
+    stopTimer();
+    answers = {};
+    index = 0;
+    var drawn = localDraw();
+    stopExaminer();
+    spokenFor = '';
+    setLive('En llamada');
+    questions = drawn;
+    document.getElementById('final-note').innerHTML = '';
+    document.getElementById('final-note').className = '';
+    render();
+  }
+
+  document.querySelector('.video').addEventListener('click', function () {
+    var q = current();
+    if (!q) return;
+    spokenFor = '';
+    speakExaminer(q.prompt, q.id);
+  });
+  document.getElementById('new-round').onclick = function () { startRound(); };
+  startRound();
 })();
 </script>
 </body>

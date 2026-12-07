@@ -18,7 +18,18 @@ var NEXORA_INDUSTRY = (function () {
     hospitality: { pool: 'tourism',     crm: 'Tourism',     label: 'Hospitality/Tourism' },
     tourism:     { pool: 'tourism',     crm: 'Tourism',     label: 'Hospitality/Tourism' },
     retail:      { pool: 'retail',      crm: 'Retail',      label: 'Retail/Sales' },
-    telecom:     { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom' },
+    telecom:     { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom / TV cable' },
+    cable:       { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom / TV cable' },
+    tv:          { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom / TV cable' },
+    tvcable:     { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom / TV cable' },
+    cabletv:     { pool: 'telecom',     crm: 'Telecom',     label: 'Telecom / TV cable' },
+    utilities:   { pool: 'utilities',   crm: 'Utilities',   label: 'Utilities / Energy' },
+    airline:     { pool: 'airline',     crm: 'Airline',     label: 'Airline' },
+    airlines:    { pool: 'airline',     crm: 'Airline',     label: 'Airline' },
+    airliner:    { pool: 'airline',     crm: 'Airline',     label: 'Airline' },
+    airliners:   { pool: 'airline',     crm: 'Airline',     label: 'Airline' },
+    insurance:   { pool: 'insurance',   crm: 'Insurance',   label: 'Insurance' },
+    hotel:       { pool: 'hotel',       crm: 'Hotel',       label: 'Hotel' },
     bpo:         { pool: 'corporate',   crm: 'Corporate',   label: 'BPO/Corporate' }
   };
 
@@ -70,7 +81,11 @@ var NEXORA_INDUSTRY = (function () {
     { value: 'finance',     label: 'Finance / Banking' },
     { value: 'hospitality', label: 'Hospitality / Tourism' },
     { value: 'retail',      label: 'Retail / Sales' },
-    { value: 'telecom',     label: 'Telecom / Cable & Internet' }
+    { value: 'telecom',     label: 'Telecom / TV cable' },
+    { value: 'utilities',   label: 'Utilities / Energy' },
+    { value: 'airline',     label: 'Airline' },
+    { value: 'insurance',   label: 'Insurance' },
+    { value: 'hotel',       label: 'Hotel' }
   ];
 
   function industryAffectsScenarioPool(type) {
@@ -114,7 +129,7 @@ var NEXORA_INDUSTRY = (function () {
     if (!industryAffectsScenarioPool(cfg.type)) {
       return 'Pool: ' + pool + ' (mismo para todas las industrias) · CRM según industria: ' + crm;
     }
-    return 'Pool: ' + pool + ' · 100 escenarios · CRM: ' + crm;
+    return 'Customer Service · solo ' + industryLabel(cfg) + '. Este agente practica únicamente este negocio. No recibe llamadas de otros.';
   }
 
   return {

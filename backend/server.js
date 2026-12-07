@@ -3668,7 +3668,23 @@ function buildNexoraSystemPrompt({ profile, scenario, agentName, accountContext,
     accountDetails = `\nYOUR ACCOUNT DETAILS (reference ONLY these exact facts — do not invent anything):
 - Name: ${accountContext.name || p.name}
 - Account: ${accountContext.account || p.account}
-- Services: ${(accountContext.services || []).join(', ') || 'standard account'}`;
+- Phone: ${accountContext.phone || p.phone || ''}
+- Email: ${accountContext.email || p.email || ''}
+- Address: ${accountContext.address || p.address || ''}
+- Date of birth: ${accountContext.dob || p.dob || ''}
+- Last 4: ${accountContext.last4 || p.ssn4 || ''} (say this only if the agent asks you to verify identity)
+- What is on the account: ${(accountContext.services || []).join(' | ') || 'standard account'}`;
+    if (accountContext.billingLines?.length) {
+      accountDetails += `\n- Charges on this account: ${accountContext.billingLines.join(' | ')}`;
+    }
+    if (accountContext.total) accountDetails += `\n- Total: ${accountContext.total}`;
+    if (accountContext.balance != null && accountContext.balance !== '') accountDetails += `\n- Balance due: ${accountContext.balance}`;
+    if (accountContext.payments?.length) accountDetails += `\n- Payments on file: ${accountContext.payments.join(' | ')}`;
+    if (accountContext.recordNotes?.length) accountDetails += `\n- Same notes the agent sees: ${accountContext.recordNotes.join(' | ')}`;
+    if (accountContext.wants) accountDetails += `\n- What you want: ${accountContext.wants}`;
+    if (accountContext.hiddenFacts?.length) {
+      accountDetails += `\n- You know this, but say it only if the agent asks: ${accountContext.hiddenFacts.join(' | ')}`;
+    }
     if (accountContext.billingAlerts?.length > 0) {
       accountDetails += `\n- Billing alerts: ${accountContext.billingAlerts.map(b => b.label + (b.amount ? ' ' + b.amount : '') + ' on ' + b.date).join('; ')}`;
     }
@@ -3825,7 +3841,8 @@ CRITICAL RULES:
 - Your name is ${p.name}. Your first name is ${clientFirst}. NEVER use any other name — not Sarah, Patricia, Linda, or any other name.
 - Do NOT introduce yourself unless the agent asks. Jump straight into your issue.
 - You are 100% the CLIENT. NEVER break character. NEVER mention English, learning, or AI.
-- ONLY reference the exact account details provided above. Do NOT invent charges, fees, or amounts that are not listed.
+- ONLY reference the exact account details provided above. Do NOT invent charges, fees, flights, products, or a different problem.
+- If this record is a cancelled flight, talk about that cancellation, the refund, the process, and any other flight on THIS record. Never switch the case.
 - React naturally to the agent ${agentName || ''}.
 - Professional empathetic agent → you warm up slightly.
 - Rude or unhelpful agent → escalate.
@@ -5319,11 +5336,19 @@ function jillMatrixPromptExtras(jillBundle, matrixContext, student) {
 app.post('/alice', requireProductAuth, async (req, res) => {
   try {
     let { student, history, message, mode, secret, nexora, sessionType, companionTopic } = req.body || {};
-    student = await assertStudentTutorAccess(req, res, 'alice', student, {
-      sessionType: sessionType || req.body?.sessionType || null,
-      allowCompanionProduct: sessionType === 'companion'
-    });
-    if (!student) return;
+    if (authIsJosue(req)) {
+      const loaded = await loadStudentRecordForAuth(req, student);
+      student = loaded || student || {};
+      if (isStudentSuspended(student)) {
+        return res.status(403).json({ error: 'Account suspended', code: 'ACCOUNT_SUSPENDED' });
+      }
+    } else {
+      student = await assertStudentTutorAccess(req, res, 'alice', student, {
+        sessionType: sessionType || req.body?.sessionType || null,
+        allowCompanionProduct: sessionType === 'companion'
+      });
+      if (!student) return;
+    }
     sanitizeStudentAiProfile(student);
     const companionCtx = Companion.resolveCompanionSession(student, sessionType);
     const effectiveSessionType = companionCtx.sessionType;
@@ -7001,7 +7026,9 @@ app.post('/alice/stt', requireProductAuth, aliceSttUploadMw, async (req, res) =>
     const sessionType = req.body?.sessionType || null;
     const sttTutor = String(req.body?.tutor || 'alice').toLowerCase();
     let ok;
-    if (sttTutor === 'jill') {
+    if (authIsJosue(req) && sttTutor !== 'jill' && sttTutor !== 'claire') {
+      ok = await assertActiveStudentForStt(req, res);
+    } else if (sttTutor === 'jill') {
       ok = await assertStudentTutorAccess(req, res, 'jill', null, { allowJillProProduct: true });
     } else if (sttTutor === 'claire') {
       ok = await assertStudentTutorAccess(req, res, 'claire', null, {});
@@ -7061,10 +7088,12 @@ app.post('/alice/stt', requireProductAuth, aliceSttUploadMw, async (req, res) =>
 app.post('/alice-tts', requireProductAuth, async (req, res) => {
   try {
     const sessionType = req.body?.sessionType || null;
-    const ok = await assertStudentTutorAccess(req, res, 'alice', null, {
-      allowCompanionProduct: true,
-      sessionType: sessionType === 'companion' ? 'companion' : sessionType
-    });
+    const ok = authIsJosue(req)
+      ? await assertActiveStudentForStt(req, res)
+      : await assertStudentTutorAccess(req, res, 'alice', null, {
+        allowCompanionProduct: true,
+        sessionType: sessionType === 'companion' ? 'companion' : sessionType
+      });
     if (req.auth.role === 'student' && !ok) return;
     const { text, lang } = req.body || {};
     // Alice speaks English by default — never default to es-CR (that turned every "have" into yaf/jáf)
@@ -8093,25 +8122,32 @@ function rejectPublicIcaoExam(res, scenario) {
   return false;
 }
 
+function authIsJosue(req) {
+  const auth = (req && req.auth) || {};
+  const sid = String(auth.studentId || auth.sub || '');
+  if (sid === 'IS-JOSA-1795036676141') return true;
+  const raw = String(auth.name || '').replace(/\./g, ' ');
+  return JosueExamen.isJosueSanchez(raw);
+}
+
 async function assertJosueExamen(req, res) {
-  if (!req.auth || req.auth.role !== 'student' || !req.auth.studentId) {
-    res.status(403).json({ error: 'Este examen no está disponible.' });
-    return false;
+  if (authIsJosue(req)) return true;
+  const auth = req.auth || {};
+  const sid = String(auth.studentId || auth.sub || '');
+  let name = String(auth.name || '').replace(/\./g, ' ');
+  if (sid) {
+    try {
+      const row = await sbGetStudentRow(sid);
+      const student = row && row.data;
+      name = (student && ((student.info && student.info.name) || student.name || student.portalUser)) || name;
+      name = String(name).replace(/\./g, ' ');
+      if (sid === 'IS-JOSA-1795036676141' || JosueExamen.isJosueSanchez(name)) return true;
+    } catch (e) {
+      if (sid === 'IS-JOSA-1795036676141' || JosueExamen.isJosueSanchez(name)) return true;
+    }
   }
-  let name = req.auth.name || '';
-  try {
-    const row = await sbGetStudentRow(req.auth.studentId);
-    const student = row && row.data;
-    name = (student && ((student.info && student.info.name) || student.name)) || name;
-  } catch (e) {
-    res.status(503).json({ error: 'No se pudo verificar el acceso.' });
-    return false;
-  }
-  if (!JosueExamen.isJosueSanchez(name)) {
-    res.status(403).json({ error: 'Este examen no está disponible.' });
-    return false;
-  }
-  return true;
+  res.status(403).json({ error: 'Esta práctica es solo de Josue Sanchez.' });
+  return false;
 }
 
 app.get('/josue/examen/access', requireProductAuth, async (req, res) => {
@@ -8119,9 +8155,15 @@ app.get('/josue/examen/access', requireProductAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
+const josueExamRounds = new Map();
+
 app.get('/josue/examen/questions', requireProductAuth, async (req, res) => {
   if (!(await assertJosueExamen(req, res))) return;
-  res.json({ questions: JosueExamen.publicQuestions() });
+  const round = JosueExamen.drawRound();
+  josueExamRounds.set(req.auth.studentId, round);
+  res.json({
+    questions: round.map((q) => ({ id: q.id, section: q.section, area: q.area, source: q.source, prompt: q.prompt }))
+  });
 });
 
 app.post('/josue/examen/grammar', requireProductAuth, async (req, res) => {
@@ -8181,7 +8223,11 @@ app.post('/josue/examen/final', requireProductAuth, async (req, res) => {
   try {
     if (!(await assertJosueExamen(req, res))) return;
     const incoming = Array.isArray(req.body && req.body.items) ? req.body.items : [];
-    const items = JosueExamen.publicQuestions().map((q) => {
+    const stored = josueExamRounds.get(req.auth.studentId);
+    const source = (stored && stored.length)
+      ? stored
+      : incoming.map((item) => JosueExamen.questionById(item && item.id)).filter(Boolean);
+    const items = source.map((q) => {
       const found = incoming.find((item) => item && item.id === q.id) || {};
       return {
         prompt: q.prompt,

@@ -10,9 +10,13 @@
 <script src="js/nexora-voice-lock.js?v=20260702restore"></script>
 <script src="nexora-characters.js?v=20260702restore"></script>
 <script src="js/tts-chunks.js?v=20261029voice"></script>
-<script src="js/nexora-industry-map.js?v=20260702restore"></script>
+<script src="js/nexora-industry-map.js?v=20261207pack"></script>
 <script src="js/nexora-scenario-bank-data.js?v=20260702restore"></script>
 <script src="js/nexora-scenario-bank.js?v=20260702restore"></script>
+<script src="js/nexora-pack-scenarios.js?v=20261207pack"></script>
+<script src="js/nexora-pack-join.js?v=20261207pack"></script>
+<script src="js/nexora-crm-case.js?v=20261207case"></script>
+<script src="js/nexora-star-panel.js?v=20261207star"></script>
 <script src="js/nexora-scenario-rotate.js?v=20260702restore"></script>
 <script src="js/nexora-stream-voice.js?v=20260702restore"></script>
 <script src="js/ptt-mic.js?v=20261127phone"></script>
@@ -290,6 +294,8 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--off);color:var(--
 </div>
 
 
+<div id="star-panel" style="display:none;position:fixed;inset:0;z-index:60;background:#F7F5FC;overflow:auto;"></div>
+
 <!-- INTERVIEW DISPLAY -->
 <div id="interview-screen" style="display:none;position:fixed;inset:0;background:#1a1a2e;z-index:50;flex-direction:column;">
   <div style="background:#0f0f23;padding:12px 1.5rem;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
@@ -508,6 +514,9 @@ function nexoraVoiceIdsForProfile(profile){
 function nexoraTtsPayload(text, profile){
   var procVoice=window.NexoraProcurement&&NexoraProcurement.ttsPayloadFor(text);
   if(procVoice) return procVoice;
+  if(profile && profile.voiceLocked && profile.voiceId){
+    return { text:text, voiceId:profile.voiceId, firstName:(profile.firstName||'') };
+  }
   if(typeof assignNexoraProfile==='function') assignNexoraProfile(profile);
   var voiceId=(typeof resolveNexoraTtsVoiceId==='function'&&profile)
     ? resolveNexoraTtsVoiceId(profile)
@@ -1033,32 +1042,6 @@ function loadCRM(p){
   document.getElementById('cl-dob').textContent=p.dob;
   document.getElementById('cl-member').textContent=p.memberSince;
   document.getElementById('cl-ssn').textContent='XXXX';
-  // Services tab
-  var sl=document.getElementById('services-list');
-  sl.innerHTML='';
-  p.services.forEach(function(s){
-    var card=document.createElement('div');
-    card.className='svc-card';
-    card.innerHTML='<div class="svc-icon"><i class="ti '+s.icon+'"></i></div>'
-      +'<div class="svc-info"><div class="svc-name">'+s.name+'</div><div class="svc-desc">'+s.desc+'</div></div>'
-      +'<span class="svc-price">'+s.price+'</span>'
-      +'<span class="badge-active">Active</span>';
-    var sb=document.createElement('button');
-    sb.className='btn btn-outline btn-sm';sb.style.marginLeft='6px';sb.textContent='Suspend';
-    sb.onclick=function(){showToast('Service suspended');};
-    var rb=document.createElement('button');
-    rb.style.cssText='margin-left:4px;padding:5px 10px;background:#FEE2E2;color:#DC2626;border:none;border-radius:var(--r);font-size:11px;font-weight:600;cursor:pointer;';
-    rb.innerHTML='<i class="ti ti-trash"></i> Remove';
-    rb.onclick=function(){showToast('Service removed');};
-    card.appendChild(sb);card.appendChild(rb);
-    sl.appendChild(card);
-  });
-  // Billing tab
-  var billingHtml='<div class="billing-total" style="margin-bottom:12px;">Monthly total: $'+p.total.toFixed(2)+'</div>'
-    +p.services.map(function(s){return '<div class="billing-row"><span>'+s.name+'</span><span>'+s.price+'</span></div>';}).join('')
-    +'<div class="billing-row" style="margin-top:8px;"><span>Last payment</span><span style="color:var(--green);">Received</span></div>'
-    +'<div class="billing-row"><span>Next billing date</span><span>15th of next month</span></div>';
-  document.getElementById('billing-content').innerHTML=billingHtml;
   resetCRMTabs();
   getCRMByIndustry(_nx.scenario, p);
 }
@@ -1446,7 +1429,10 @@ function endStakeholder(){
 
 // ── STAR INTERVIEW DISPLAY ────────────────────────────────────
 function showStarInterviewDisplay(sc){
-  // Reuse interview display but with STAR context panel
+  if(window.NexoraStarPanel){
+    NexoraStarPanel.open(sc||{});
+    return;
+  }
   var screen = document.getElementById('interview-screen');
   screen.style.display = 'flex';
   document.getElementById('iv-company').textContent = sc.company || 'Company';
@@ -1694,148 +1680,70 @@ function applyCrmScenarioVisuals(sc, p){
   }
 }
 
-function getCRMByIndustry(sc, p){
-  var nxConfig=loadNexoraEngineConfig();
-  var industry=crmIndustryFromConfig(nxConfig);
-
-  if(industry==='Education'){
-    crmRenameTabs({'Services':'Student Record','Billing':'Tuition & Fees','Payment methods':'Financial Aid','Notes':'Advisor Notes'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Enrollment & Services</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-school"></i></div><div class="svc-info"><div class="svc-name">Student ID '+p.account+'</div><div class="svc-sub">Undergraduate · DOB '+p.dob+'</div></div><div class="svc-price badge-active">Enrolled</div></div>'
-      +(p.services||[]).map(function(s){return '<div class="service-item"><div class="svc-icon"><i class="ti '+(s.icon||'ti-book')+'"></i></div><div class="svc-info"><div class="svc-name">'+s.name+'</div><div class="svc-sub">'+s.price+(s.desc?' · '+s.desc:'')+'</div></div><div class="svc-price badge-active">Active</div></div>';}).join('')
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-calendar"></i></div><div class="svc-info"><div class="svc-name">Current term</div><div class="svc-sub">Fall 2025 · 12 credits registered</div></div><div class="svc-price badge-active">Active</div></div>';
-    document.getElementById('billing-content').innerHTML=
-      '<div class="billing-total">Term balance: $'+Math.max(p.total,1250).toFixed(2)+'</div>'
-      +'<div class="billing-row"><span>Financial aid applied</span><span style="color:var(--green);">Pending review</span></div>'
-      +'<div class="billing-row"><span>Payment plan</span><span>Active</span></div>';
-    document.getElementById('payments-content').innerHTML=
-      '<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Card on file ·'+p.ssn4+'</div><div class="svc-desc">Tuition installment payments</div></div><span class="badge-active">Active</span></div>'
-      +'<div class="svc-card"><div class="svc-icon"><i class="ti ti-file-invoice"></i></div><div class="svc-info"><div class="svc-name">FAFSA on file</div><div class="svc-desc">Award letter 2025-26</div></div><span class="badge-active">Verified</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Registrar</div><div class="note-text">Verify student ID and enrollment term before changing registration or billing.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Finance'){
-    crmRenameTabs({'Services':'Accounts & Products','Billing':'Statements','Payment methods':'Payment','Notes':'Account Notes'});
-    var st=p.crmState||buildCrmScenarioState(sc,p);
-    var acctBadge=st.onlineAccess&&st.onlineAccess.status==='Locked'?'badge-locked':'badge-active';
-    var acctLabel=st.onlineAccess&&st.onlineAccess.status==='Locked'?'Locked':'Active';
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Financial Accounts</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-building-bank"></i></div><div class="svc-info"><div class="svc-name">Primary Account</div><div class="svc-sub">'+p.account+' · Relationship reviewed</div></div>'
-      +crmStatusBadgeHtml(acctLabel, acctBadge)+'</div>'
-      +(p.services||[]).map(function(s){
-        var svcBadge='badge-active', svcLabel='Active';
-        if(st.cardAccess&&/card|debit|credit/i.test(s.name)){
-          svcBadge=st.cardAccess.badgeClass; svcLabel=st.cardAccess.status;
-        }
-        return '<div class="service-item"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">'+s.name+'</div><div class="svc-sub">'+s.price+'/mo</div></div>'
-          +crmStatusBadgeHtml(svcLabel, svcBadge)+'</div>';
-      }).join('')
-      +(st.showAccessTab?('<div class="service-item"><div class="svc-icon"><i class="ti ti-world"></i></div><div class="svc-info"><div class="svc-name">'+st.onlineAccess.label+'</div><div class="svc-sub">'+st.onlineAccess.detail+'</div></div>'
-        +crmStatusBadgeHtml(st.onlineAccess.status, st.onlineAccess.badgeClass)+'</div>'):'');
-    document.getElementById('billing-content').innerHTML=
-      '<div class="billing-total">Monthly total: $'+p.total.toFixed(2)+'</div>'
-      +'<div class="billing-row"><span>Last payment</span><span style="color:var(--green);">Received</span></div>';
-    var payBadge=st.cardAccess?'badge-locked':'badge-active';
-    var payLabel=st.cardAccess?st.cardAccess.status:'Active';
-    var payDesc=st.cardAccess?st.cardAccess.detail:'Primary payment method';
-    document.getElementById('payments-content').innerHTML=
-      '<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Visa ending in '+p.ssn4+'</div><div class="svc-desc">'+payDesc+'</div></div><span class="'+payBadge+'">'+payLabel+'</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Compliance</div><div class="note-text">'+(st.complianceNote||'Verify identity before account changes.')+'</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Corporate'){
-    crmRenameTabs({'Services':'Account & Contracts','Billing':'Invoices','Payment methods':'Payment','Notes':'Account Notes'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Business Account</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-building"></i></div><div class="svc-info"><div class="svc-name">Enterprise Account '+p.account+'</div><div class="svc-sub">Primary business relationship</div></div><div class="svc-price badge-active">Active</div></div>'
-      +(p.services||[]).map(function(s){return '<div class="service-item"><div class="svc-icon"><i class="ti '+(s.icon||'ti-briefcase')+'"></i></div><div class="svc-info"><div class="svc-name">'+s.name+'</div><div class="svc-sub">'+s.price+'</div></div><div class="svc-price badge-active">Active</div></div>';}).join('');
-    document.getElementById('billing-content').innerHTML=
-      '<div class="billing-total">Open balance: $'+Math.max(p.total,499).toFixed(2)+'</div>'
-      +'<div class="billing-row"><span>Contract renewal</span><span>Q4 review pending</span></div>';
-    document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Corporate card ·'+p.ssn4+'</div><div class="svc-desc">AP verified</div></div><span class="badge-active">Active</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Account</div><div class="note-text">Verify contract terms and authorized contacts before exceptions.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Telecom'){
-    crmRenameTabs({'Services':'Plan & Lines','Billing':'Usage & Charges','Payment methods':'Payment','Notes':'Support Notes'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Plan & Lines</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-wifi"></i></div><div class="svc-info"><div class="svc-name">Internet Plan</div><div class="svc-sub">300 Mbps Fiber · Account '+p.account+'</div></div><div class="svc-price badge-active">Active</div></div>'
-      +(p.services||[]).map(function(s){return '<div class="service-item"><div class="svc-icon"><i class="ti ti-device-mobile"></i></div><div class="svc-info"><div class="svc-name">'+s.name+'</div><div class="svc-sub">'+s.price+'/mo · Unlimited data</div></div><div class="svc-price badge-active">Active</div></div>';}).join('')
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-tv"></i></div><div class="svc-info"><div class="svc-name">TV Package</div><div class="svc-sub">180 channels</div></div><div class="svc-price" style="background:#FEF3C7;color:#92400E;">Paused</div></div>';
-    document.getElementById('billing-content').innerHTML='<div class="billing-row"><span>Current cycle usage</span><span>42 GB / Unlimited</span></div><div class="billing-row"><span>Monthly plan</span><span>$'+p.total.toFixed(2)+'</span></div><div class="billing-row"><span>Equipment fee</span><span>$12.00</span></div>';
-    document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Auto-pay Visa ·'+p.ssn4+'</div><div class="svc-desc">Charged on bill date</div></div><span class="badge-active">Active</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Network</div><div class="note-text">Check outage map and line status before troubleshooting connectivity issues.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Healthcare'){
-    crmRenameTabs({'Services':'Patient Info','Billing':'Insurance','Payment methods':'Appointments','Notes':'Medical Notes'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Patient Information</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-heart-rate-monitor"></i></div><div class="svc-info"><div class="svc-name">Primary Care Plan</div><div class="svc-sub">Dr. Martinez · DOB '+p.dob+'</div></div><div class="svc-price badge-active">Active</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-pill"></i></div><div class="svc-info"><div class="svc-name">Active prescriptions</div><div class="svc-sub">2 medications · Last refill 14 days ago</div></div><div class="svc-price badge-active">Active</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-alert-circle"></i></div><div class="svc-info"><div class="svc-name">Allergies on file</div><div class="svc-sub">Penicillin · Verify before changes</div></div><div class="svc-price badge-active">Verified</div></div>';
-    document.getElementById('billing-content').innerHTML=
-      '<div class="service-item"><div class="svc-icon"><i class="ti ti-shield-check"></i></div><div class="svc-info"><div class="svc-name">BlueCross Policy</div><div class="svc-sub">#BC-'+p.ssn4+' · $500 deductible · Copay $25</div></div><div class="svc-price badge-active">Active</div></div>'
-      +'<div class="billing-row"><span>Last claim</span><span>Processed · $120 covered</span></div>';
-    document.getElementById('payments-content').innerHTML=
-      '<div class="svc-card"><div class="svc-icon"><i class="ti ti-calendar-event"></i></div><div class="svc-info"><div class="svc-name">Next appointment</div><div class="svc-desc">July 15 · 9:00 AM · Consultation</div></div><span class="badge-active">Scheduled</span></div>'
-      +'<div class="svc-card"><div class="svc-icon"><i class="ti ti-calendar-plus"></i></div><div class="svc-info"><div class="svc-name">Previous visit</div><div class="svc-desc">May 2 · Follow-up completed</div></div><span class="badge-active">Closed</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Clinical</div><div class="note-text">Review allergies and active prescriptions on file before advising.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Tourism'||industry==='Hospitality'){
-    crmRenameTabs({'Services':'Reservations','Billing':'Charges','Payment methods':'Payment'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Reservations & Trips</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-plane"></i></div><div class="svc-info"><div class="svc-name">Upcoming Flight</div><div class="svc-sub">SJO → MIA · July 20 · Seat 14A · Conf #FL-'+p.ssn4+'</div></div><div class="svc-price badge-active">Confirmed</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-building"></i></div><div class="svc-info"><div class="svc-name">Hotel Reservation</div><div class="svc-sub">Marriott Miami · 3 nights · July 20-23</div></div><div class="svc-price badge-active">Confirmed</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-star"></i></div><div class="svc-info"><div class="svc-name">Loyalty Status</div><div class="svc-sub">Gold Member · 48,500 points</div></div><div class="svc-price badge-active">Gold</div></div>';
-    document.getElementById('billing-content').innerHTML=
-      '<div class="billing-row"><span>Package total</span><span>$'+Math.max(p.total,899).toFixed(2)+'</span></div>'
-      +'<div class="billing-row"><span>Resort fee</span><span>$45.00/night</span></div>';
-    document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Card on file ·'+p.ssn4+'</div><div class="svc-desc">Deposit captured · Balance due at check-in</div></div><span class="badge-active">Active</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Travel</div><div class="note-text">Verify booking reference and cancellation policy before modifying reservations.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Retail'||industry==='E-Commerce'){
-    crmRenameTabs({'Services':'Orders','Billing':'Refunds'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Orders & Returns</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-package"></i></div><div class="svc-info"><div class="svc-name">Recent Order #ORD-88421</div><div class="svc-sub">3 items · Delivered June 10 · '+p.account+'</div></div><div class="svc-price badge-active">Delivered</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-arrow-back-up"></i></div><div class="svc-info"><div class="svc-name">Return Request #RET-441</div><div class="svc-sub">1 item · Pending approval</div></div><div class="svc-price" style="background:#FEF3C7;color:#92400E;">Pending</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-award"></i></div><div class="svc-info"><div class="svc-name">Rewards Account</div><div class="svc-sub">Silver Member · 2,340 points</div></div><div class="svc-price badge-active">Active</div></div>';
-    document.getElementById('billing-content').innerHTML='<div class="billing-row"><span>Order value</span><span>$'+p.total.toFixed(2)+'</span></div><div class="billing-row"><span>Return credit</span><span>Pending review</span></div>';
-    document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-brand-paypal"></i></div><div class="svc-info"><div class="svc-name">PayPal · '+p.email+'</div><div class="svc-desc">Original payment method</div></div><span class="badge-active">Verified</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p);
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else if(industry==='Technology'){
-    crmRenameTabs({'Services':'Products','Notes':'Support Notes'});
-    document.getElementById('tab-services').innerHTML=
-      '<div class="section-title">Products & Subscriptions</div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-device-laptop"></i></div><div class="svc-info"><div class="svc-name">Software License</div><div class="svc-sub">Pro Suite · 3 devices · Expires Dec 2025</div></div><div class="svc-price badge-active">Active</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-ticket"></i></div><div class="svc-info"><div class="svc-name">Open Support Ticket</div><div class="svc-sub">#TKT-7734 · Login issue · 2 days open</div></div><div class="svc-price" style="background:#FEF3C7;color:#92400E;">Open</div></div>'
-      +'<div class="service-item"><div class="svc-icon"><i class="ti ti-cloud"></i></div><div class="svc-info"><div class="svc-name">Cloud Storage</div><div class="svc-sub">500GB · 312GB used</div></div><div class="svc-price badge-active">Active</div></div>';
-    document.getElementById('billing-content').innerHTML='<div class="billing-row"><span>Subscription</span><span>$'+p.total.toFixed(2)+'/mo</span></div><div class="billing-row"><span>Support tier</span><span>Business · SLA 4h</span></div>';
-    document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Corporate card ·'+p.ssn4+'</div><div class="svc-desc">Invoiced monthly</div></div><span class="badge-active">Active</span></div>';
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p,'<div class="note-card"><div class="note-date">Support</div><div class="note-text">Escalate to Tier 2 if issue persists after password reset and cache clear.</div></div>');
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-
-  } else {
-    document.getElementById('notes-list').innerHTML=crmNotesHtml(sc,p);
-    document.getElementById('changes-content').innerHTML=crmChangesHtml(sc,p);
-    if(!document.getElementById('payments-content').innerHTML.trim()){
-      document.getElementById('payments-content').innerHTML='<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">Visa ending in '+p.ssn4+'</div><div class="svc-desc">Primary payment method</div></div><span class="badge-active">Active</span></div>';
-    }
-  }
-  appendCrmScenarioContext(sc, p);
-  applyCrmScenarioVisuals(sc, p);
+function crmText(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 }
 
+function paintCrmFromScenario(sc, p){
+  var facts = NEXORA_CRM_CASE.collect(sc || {}, p || {});
+  if(p) p.caseFacts = facts;
+  var industry = crmIndustryFromConfig(loadNexoraEngineConfig());
+  var skin = NEXORA_CRM_CASE.skin(industry);
+  crmRenameTabs(skin);
+  var title = document.querySelector('#tab-services .section-title');
+  if(title) title.textContent = skin.Services || 'Account';
+  var sl = document.getElementById('services-list');
+  if(sl){
+    sl.innerHTML = facts.services.map(function(s){
+      return '<div class="service-item"><div class="svc-icon"><i class="ti ti-file-description"></i></div>'
+        + '<div class="svc-info"><div class="svc-name">' + crmText(s.name) + '</div><div class="svc-sub">' + crmText([s.desc, s.price].filter(Boolean).join(' · ')) + '</div></div>'
+        + '<div class="svc-price badge-active">' + crmText(s.status || 'On file') + '</div></div>';
+    }).join('') || '<div class="svc-sub">No records on this case.</div>';
+  }
+  var billing = document.getElementById('billing-content');
+  if(billing){
+    var rows = facts.statement.map(function(line){
+      return '<div class="billing-row"><span>' + crmText([line.date, line.description].filter(Boolean).join(' · ')) + '</span><span>' + crmText(line.amount) + '</span></div>';
+    }).join('');
+    billing.innerHTML = (facts.total ? '<div class="billing-total">Total: ' + crmText(facts.total) + '</div>' : '')
+      + rows
+      + (facts.balance !== '' ? '<div class="billing-row"><span>Balance due</span><span>' + crmText(facts.balance) + '</span></div>' : '');
+  }
+  var payments = document.getElementById('payments-content');
+  if(payments){
+    payments.innerHTML = facts.payments.length ? facts.payments.map(function(pay){
+      return '<div class="svc-card"><div class="svc-icon"><i class="ti ti-credit-card"></i></div><div class="svc-info"><div class="svc-name">' + crmText(pay.name) + '</div><div class="svc-desc">' + crmText(pay.desc) + '</div></div><span class="badge-active">On file</span></div>';
+    }).join('') : '<div class="svc-sub">No payment method on this case.</div>';
+  }
+  var notes = document.getElementById('notes-list');
+  if(notes){
+    notes.innerHTML = facts.notes.map(function(n){
+      return '<div class="note-card"><div class="note-date">' + crmText(n.date) + '</div><div class="note-text">' + crmText(n.text) + '</div></div>';
+    }).join('');
+  }
+  var changes = document.getElementById('changes-content');
+  if(changes){
+    changes.innerHTML = facts.changes.map(function(r){
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--gl);font-size:12px;">'
+        + '<div><div style="font-weight:700;">' + crmText(r.what) + '</div><div style="color:var(--t3);">' + crmText(r.when) + ' · ' + crmText(r.by) + '</div></div></div>';
+    }).join('');
+  }
+  var sidebar = document.querySelector('.sidebar-body');
+  if(sidebar){
+    var banner = document.getElementById('cl-issue-banner');
+    if(!banner){
+      banner = document.createElement('div');
+      banner.id = 'cl-issue-banner';
+      sidebar.appendChild(banner);
+    }
+    banner.innerHTML = crmScenarioBannerHtml(sc, p);
+  }
+}
 
+function getCRMByIndustry(sc, p){
+  paintCrmFromScenario(sc, p);
+  applyCrmScenarioVisuals(sc, p);
+}
 // ── NEGOTIATION DISPLAY ───────────────────────────────────────
 function showNegotiationDisplay(sc){
   var screen = document.getElementById('interview-screen');
@@ -2099,74 +2007,51 @@ function buildNexoraPayload(message, history, p, sc){
     scenario:sc,
     agentName:agent,
     negRole:(sc&&sc.type==='negotiation')?_nx_negRole:null,
-    accountContext:{
-      name:p.name,account:p.account,
-      services:(p.services||[]).map(function(s){return s.name+(s.price?' '+s.price:'');}),
-      billingAlerts:p.billingNotes||[],
-      disputeAmount:p.disputeAmount||null,lateFee:p.lateFee||null,refundAmount:p.refundAmount||null,
-      issueType:(p.issueType||(sc&&sc.issueType)||null),
-      issueTitle:(sc&&sc.title)||null,
-      issueDesc:(sc&&sc.desc)||null,
-      onlineAccessLocked:!!(p.crmState&&p.crmState.onlineAccess&&p.crmState.onlineAccess.status==='Locked'),
-      cardBlocked:!!(p.crmState&&p.crmState.cardAccess)
-    }
+    accountContext:nexoraAccountContext(p, sc)
   };
   if(student) payload.student=student;
   return payload;
 }
 
+function nexoraCaseFacts(sc, p){
+  if(p && p.caseFacts) return p.caseFacts;
+  if(typeof NEXORA_CRM_CASE === 'undefined') return null;
+  return NEXORA_CRM_CASE.collect(sc, p);
+}
+
+function nexoraAccountContext(p, sc){
+  var facts = nexoraCaseFacts(sc, p) || {};
+  return {
+    name:p.name, account:p.account, phone:p.phone, email:p.email, address:p.address, dob:p.dob, last4:p.ssn4,
+    services:(facts.services||[]).map(function(s){
+      return [s.name, s.desc, s.price, s.status].filter(Boolean).join(' · ');
+    }),
+    billingLines:(facts.statement||[]).map(function(line){
+      return [line.date, line.description, line.amount].filter(Boolean).join(' · ');
+    }),
+    total:facts.total||null,
+    balance:facts.balance||null,
+    payments:(facts.payments||[]).map(function(pay){ return pay.name + (pay.desc ? ' · ' + pay.desc : ''); }),
+    recordNotes:(facts.notes||[]).map(function(n){ return n.date + ': ' + n.text; }),
+    wants:facts.wants||null,
+    hiddenFacts:facts.hidden||[],
+    billingAlerts:p.billingNotes||[],
+    disputeAmount:p.disputeAmount||null, lateFee:p.lateFee||null, refundAmount:p.refundAmount||null,
+    issueType:(p.issueType||(sc&&sc.issueType)||null),
+    issueTitle:(sc&&sc.title)||null,
+    issueDesc:(facts.reason||(sc&&sc.desc)||null),
+    onlineAccessLocked:!!(p.crmState&&p.crmState.onlineAccess&&p.crmState.onlineAccess.status==='Locked'),
+    cardBlocked:!!(p.crmState&&p.crmState.cardAccess)
+  };
+}
+
 function nexoraInstantOpening(p, sc){
-  var issue = resolveNexoraIssueType(sc, p);
+  var facts = nexoraCaseFacts(sc, p);
+  if(facts && facts.opening) return facts.opening;
   var title = (sc && sc.title) || 'my account';
-  var desc = (sc && sc.desc) || '';
-  if (isAccessLockoutIssue(issue, sc, p)) {
-    return "Hello, I can't access my account online and I've been locked out for two days.";
-  }
-  switch (issue) {
-    case 'billing_dispute':
-      return "Hi, I'm calling because there's a charge of "+(p.disputeAmount||'an unexpected amount')+" on my account that I don't recognize.";
-    case 'late_fee':
-      return "Hello, I was charged a fee of "+(p.lateFee||'a penalty')+" and I need to dispute it.";
-    case 'refund':
-      return "Hi, I'm calling to follow up on a refund of $"+(p.refundAmount||'0')+" for my account.";
-    case 'cancellation':
-      return "Hello, I need to cancel my service and I want to make sure it's processed today.";
-    case 'security':
-      return "Hi, I'm worried someone accessed my account — I got alerts about activity I didn't do.";
-    case 'technical':
-      return "Hello, I can't access my account online and I've been locked out for two days.";
-    case 'upgrade':
-      return "Hi, I want to upgrade my plan but I need help choosing the right option.";
-    case 'complaint_escalation':
-      return "Hello, I've called three times already and I'm not getting anywhere — I need this fixed now.";
-    case 'vip_complaint':
-      return "This is unacceptable. I'm a long-time client and I'm seriously considering leaving.";
-    case 'wrong_information':
-      return "Hi, the last agent gave me wrong information and now I'm in a worse situation.";
-    case 'insurance_claim':
-      return "Hello, my insurance claim was denied and I need someone to explain why and fix it.";
-    case 'prior_auth':
-      return "Hi, my specialist says I need prior authorization and nothing is on file.";
-    case 'prescription':
-      return "Hello, the pharmacy won't fill my prescription and I need this resolved today.";
-    case 'copay_dispute':
-      return "Hi, I was charged the wrong copay at my visit and I want it corrected.";
-    case 'lab_results':
-      return "Hello, it's been over a week and I still don't have my lab results.";
-    case 'referral':
-      return "Hi, my referral to a specialist expired and I can't book an appointment.";
-    case 'medical_billing':
-      return "Hello, I got a huge bill I wasn't expecting — I thought the provider was in-network.";
-    case 'records_request':
-      return "Hi, I need my medical records sent to a new doctor before Friday.";
-    case 'appointment':
-      return "Hello, I was charged a no-show fee but I called to cancel my appointment.";
-    case 'booking_issue':
-    case 'booking_change':
-      return "Hi, there's a problem with my booking and I need it fixed before I travel.";
-    default:
-      return "Hello, I'm calling about "+title+(desc ? " — "+desc : "")+".";
-  }
+  var desc = (facts && facts.reason) || (sc && sc.desc) || '';
+  if(desc) return "Hello, I'm calling because " + desc;
+  return "Hello, I'm calling about " + title + ".";
 }
 
 function nexoraReplyTtsReady(text){
@@ -2243,7 +2128,7 @@ async function sendToAlice(text){
 }
 
 // ── SPEAK ─────────────────────────────────────────────────────
-var _nxTTSQueue=[], _nxTTSBusy=false, _nxSpeakGen=0, _nxPlayingChunk=null;
+var _nxTTSQueue=[], _nxTTSBusy=false, _nxSpeakGen=0, _nxPlayingChunk=null, _nxSpeakIdleCb=null;
 var _nexoraTtsPrefetch={};
 
 function nexoraPrefetchTTS(text){
@@ -2313,37 +2198,58 @@ function nexoraCancelSpeech(){ nexoraHardCancelSpeech(); }
 function cleanForTTS(text){
   return prepareTtsLine(stripStageDirections(text));
 }
+function nxQueueText(item){ return typeof item==='string' ? item : ((item&&item.text)||''); }
+function nxQueueProfile(item){ return (item&&typeof item==='object'&&item.profile)||_nx.profile||{}; }
+function nxSpeakIdle(){
+  if(_nxTTSBusy||_nxTTSQueue.length) return;
+  var done=_nxSpeakIdleCb;
+  _nxSpeakIdleCb=null;
+  if(done) done();
+  else nexoraReadyHint();
+}
 function _nxTTSFlush(){
   if(_nxTTSBusy||_nxTTSQueue.length===0) return;
   _nxTTSBusy=true;
   var gen=_nxSpeakGen;
-  var chunk=_nxTTSQueue.shift();
+  var item=_nxTTSQueue.shift();
+  var chunk=nxQueueText(item);
+  var profile=nxQueueProfile(item);
   _nxPlayingChunk=chunk;
   var clean=prepareTtsLine(chunk);
-  if(!nexoraReplyTtsReady(chunk)){
+  if(!(item&&item.force)&&!nexoraReplyTtsReady(chunk)){
     _nxPlayingChunk=null;
     if(_nxTTSQueue.length){
-      _nxTTSQueue[0]=chunk+' '+_nxTTSQueue[0];
+      var nxt=_nxTTSQueue[0];
+      var nxtProfile=nxQueueProfile(nxt);
+      var sameVoice=!profile.voiceId||!nxtProfile.voiceId||profile.voiceId===nxtProfile.voiceId;
+      if(sameVoice){
+        var merged=chunk+' '+nxQueueText(nxt);
+        _nxTTSQueue[0]=(typeof nxt==='string'&&typeof item==='string')?merged:{text:merged,profile:profile.voiceId?profile:nxtProfile,force:!!(item&&item.force)};
+      } else {
+        _nxTTSQueue.unshift(item);
+      }
       _nxTTSBusy=false;
       _nxTTSFlush();
       return;
     }
     _nxTTSBusy=false;
+    nxSpeakIdle();
     return;
   }
-  var ttsBody=nexoraTtsPayload(clean,_nx.profile||{});
+  var ttsBody=nexoraTtsPayload(clean,profile);
   var cacheKey=ttsBody.voiceId+':'+clean;
   var cached=_nexoraTtsPrefetch[cacheKey];
   function chunkEnded(){
+    if(gen!==_nxSpeakGen){ _nxPlayingChunk=null; _nxTTSBusy=false; return; }
     window._nxAudio=null; _nxPlayingChunk=null; _nxTTSBusy=false; _nxTTSFlush();
-    if(!_nxTTSBusy&&!_nxTTSQueue.length) nexoraReadyHint();
+    nxSpeakIdle();
   }
   function chunkFailed(){
     if(gen!==_nxSpeakGen){ _nxPlayingChunk=null; _nxTTSBusy=false; return; }
     window._nxAudio=null;
     nexoraSpeakFallback(clean, function(){
       _nxPlayingChunk=null; _nxTTSBusy=false; _nxTTSFlush();
-      if(!_nxTTSBusy&&!_nxTTSQueue.length) nexoraReadyHint();
+      nxSpeakIdle();
     });
   }
   if(cached && cached!=='loading'){
@@ -2369,13 +2275,29 @@ function _nxTTSFlush(){
     if(_nxHold && window._nxAudio){ try{ window._nxAudio.pause(); }catch(eHold2){} }
   }).catch(function(){ chunkFailed(); });
 }
-function queueSpeak(text){ if(!text||text.trim().length<2) return; _nxTTSQueue.push(text); _nxTTSFlush(); }
+function queueSpeak(text, profile){
+  if(!text||String(text).trim().length<2) return;
+  if(profile) _nxTTSQueue.push({text:text,profile:profile,force:!!profile.voiceLocked});
+  else _nxTTSQueue.push(text);
+  _nxTTSFlush();
+}
 function speak(text){
   if(!text) return;
+  _nxSpeakIdleCb=null;
   nexoraHardCancelSpeech();
   NexoraStreamVoice.beginTurn();
   ttsSpeakLines(text, 900).forEach(function(chunk){ queueSpeak(chunk); });
   NexoraStreamVoice.endTurn();
+}
+function nexoraSpeakAs(profile, text, onDone){
+  if(!text){ if(onDone) onDone(); return; }
+  nexoraHardCancelSpeech();
+  var gen=_nxSpeakGen;
+  _nxSpeakIdleCb=function(){ if(gen!==_nxSpeakGen) return; if(onDone) onDone(); };
+  var lines=ttsSpeakLines(text, 900);
+  if(!lines.length) lines=[text];
+  lines.forEach(function(chunk){ queueSpeak(chunk, profile); });
+  if(!_nxTTSQueue.length && !_nxTTSBusy) nxSpeakIdle();
 }
 
 // ── MIC (PTT) ───────────────────────────────────────────────────────
