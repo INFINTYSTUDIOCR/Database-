@@ -842,7 +842,7 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 <body class="portal-v2">
 
 <div class="topbar" id="topbar" style="display:none;">
-  <img class="tb-logo" id="tb-logo" src="prototype-cadamag/assets/brand/png/infinity-logo-horizontal-light.png" alt="Infinity Studio">
+  <img class="tb-logo" id="tb-logo" src="assets/logos/infinity-studio-wordmark.png" alt="Infinity Studio">
   <div class="tb-div"></div>
   <div>
     <div class="tb-title">Portal del Estudiante</div>
@@ -860,7 +860,7 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 <div id="login-screen">
   <div class="login-wrap">
     <div class="login-card">
-      <img class="login-logo" id="login-logo" src="prototype-cadamag/assets/brand/png/infinity-logo-horizontal-light.png" alt="Infinity Studio">
+      <img class="login-logo" id="login-logo" src="assets/logos/infinity-studio-wordmark.png" alt="Infinity Studio">
       <div class="login-title">Portal del Estudiante</div>
       <div class="login-sub">Infinity Studio · Tu Training Book, KPIs, horario y progreso, sincronizados en tiempo real.</div>
       <input class="inp" id="l-user" placeholder="Usuario" autocomplete="username">
@@ -886,11 +886,8 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 
 <div class="portal-nav" id="portal-nav" style="display:none;">
   <div class="portal-nav-item active" data-tab="progreso" onclick="switchPortalTab('progreso')"><i class="ti ti-chart-radar"></i><span class="nav-full">Progreso</span><span class="nav-short">Prog.</span></div>
-  <div class="portal-nav-item" data-tab="trainingbook" onclick="switchPortalTab('trainingbook')"><i class="ti ti-dumbbell"></i><span class="nav-full">Training Book</span><span class="nav-short">Book</span></div>
   <div class="portal-nav-item" data-tab="recursos" onclick="switchPortalTab('recursos')"><i class="ti ti-folder"></i>Recursos</div>
-  <div class="portal-nav-item" data-tab="simulation" onclick="switchPortalTab('simulation');setTimeout(function(){ mountInfinitySimulation(); renderSimulationNexoraPanel(window._currentStudent||CURRENT_STUDENT); },0)"><i class="ti ti-headset"></i>Simulation</div>
   <div class="portal-nav-item" data-tab="notas" onclick="switchPortalTab('notas')"><i class="ti ti-notes"></i>Notas</div>
-  <div class="portal-nav-item" data-tab="news" onclick="switchPortalTab('news')"><i class="ti ti-news"></i>News</div>
   <div class="portal-nav-item" data-tab="jill" id="nav-jill" style="display:none;" onclick="switchPortalTab('jill')"><i class="ti ti-message-circle"></i>Jill</div>
   <div class="portal-nav-item" data-tab="alice" id="nav-alice" style="display:none;" onclick="switchPortalTab('alice')"><i class="ti ti-robot"></i>Alice</div>
   <div class="portal-nav-item" data-tab="nexora" id="nav-nexora" style="display:none;" onclick="switchPortalTab('nexora');setTimeout(function(){ ensureNexoraTab(window._currentStudent); },100);"><i class="ti ti-sparkles"></i>Nexora</div>
@@ -10052,5 +10049,6 @@ if(document.readyState === 'loading'){
 <script src="js/infinity-casino-floor.js?v=20260814slower1"></script>
 <script src="js/infinity-modern-games.js?v=20260814refresh"></script>
 <script src="js/infinity-tense-drop.js?v=20260814refresh"></script>
+<link rel="stylesheet" href="css/infinity-portal-skin.css?v=20261207skin2">
 </body>
 </html>

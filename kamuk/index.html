@@ -862,11 +862,12 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 <body>
 
 <div class="topbar" id="topbar" style="display:none;">
-  <img class="tb-logo" id="tb-logo" src="https://studioinfinitycr.com/assets/logos/infinity-studio-cr-nav.png?v=20260703" alt="Kamuk School">
+  <img class="tb-logo" id="tb-logo" src="../assets/logos/kamuk-school.png" alt="Kamuk School">
   <div class="tb-div"></div>
   <div>
     <div class="tb-title">Portal del Estudiante</div>
     <div class="tb-sub">Kamuk School · Método Nexus</div>
+    <div class="tb-powered">powered by infinity</div>
   </div>
   <div class="tb-right">
     <button type="button" class="tb-btn" id="tb-back" onclick="portalGoBack()" title="Volver"><i class="ti ti-arrow-left"></i></button>
@@ -880,8 +881,9 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 <div id="login-screen">
   <div class="login-wrap">
     <div class="login-card">
-      <img class="login-logo" id="login-logo" src="https://studioinfinitycr.com/assets/logos/infinity-studio-cr.png?v=20260703" alt="Kamuk School">
+      <img class="login-logo" id="login-logo" src="../assets/logos/kamuk-school.png" alt="Kamuk School">
       <div class="login-title">Portal del Estudiante</div>
+      <div class="tb-powered">powered by infinity</div>
       <div class="login-sub">Kamuk School · Tu Training Book, KPIs, horario y progreso, sincronizados en tiempo real.</div>
       <form id="login-form" class="login-form" action="#" method="post" autocomplete="on">
       <input class="inp" id="l-user" name="username" type="text" placeholder="Usuario" inputmode="email" autocapitalize="none" autocorrect="off" autocomplete="username" spellcheck="false" enterkeyhint="next">
@@ -908,10 +910,7 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 
 <div class="portal-nav" id="portal-nav" style="display:none;">
   <div class="portal-nav-item active" data-tab="progreso" onclick="switchPortalTab('progreso')"><i class="ti ti-chart-radar"></i><span class="nav-full">Progreso</span><span class="nav-short">Prog.</span></div>
-  <div class="portal-nav-item" data-tab="trainingbook" onclick="switchPortalTab('trainingbook')"><i class="ti ti-dumbbell"></i><span class="nav-full">Training Book</span><span class="nav-short">Book</span></div>
   <div class="portal-nav-item" data-tab="recursos" onclick="switchPortalTab('recursos')"><i class="ti ti-folder"></i>Recursos</div>
-  <div class="portal-nav-item" data-tab="simulation" onclick="switchPortalTab('simulation');setTimeout(function(){ mountKamukSimulation(); renderSimulationNexoraPanel(window._currentStudent||CURRENT_STUDENT); },0)"><i class="ti ti-headset"></i>Simulation</div>
-  <div class="portal-nav-item" data-tab="news" onclick="switchPortalTab('news')"><i class="ti ti-news"></i>News</div>
   <div class="portal-nav-item" data-tab="jill" id="nav-jill" style="display:none;" onclick="switchPortalTab('jill')"><i class="ti ti-message-circle"></i>Jill</div>
   <div class="portal-nav-item" data-tab="alice" id="nav-alice" style="display:none;" onclick="switchPortalTab('alice')"><i class="ti ti-robot"></i>Alice</div>
   <div class="portal-nav-item" data-tab="claire" id="nav-claire" style="display:none;" onclick="switchPortalTab('claire')"><i class="ti ti-headphones"></i>Claire</div>
@@ -1389,6 +1388,27 @@ function buildJillPreviewStudent(){
     notes: [],
     calibrations: []
   };
+}
+
+function openJohnnyExport(){
+  var s = window.__JOHNNY_EXPORT;
+  if(!s || !s.info || !s.id) return false;
+  try{ if(typeof clearAuthToken === 'function') clearAuthToken(); }catch(e){}
+  s.status = 'active';
+  s.infinityTermsAccepted = true;
+  s.jillEnabled = true;
+  s.jillProEnabled = true;
+  s.aliceEnabled = true;
+  s.claireEnabled = true;
+  s.nexoraEnabled = true;
+  s.companionEnabled = true;
+  s.simulationEnabled = true;
+  s.infinitySimulation = Object.assign({}, s.infinitySimulation || {}, { enabled: true, crmEnabled: true });
+  CURRENT_STUDENT = s;
+  ALL_STUDENTS = ALL_STUDENTS || {};
+  ALL_STUDENTS[s.id] = s;
+  showPortal(s, { tab: 'progreso', skipInspiration: true });
+  return true;
 }
 
 async function tryJillLocalPreview(){
@@ -10192,12 +10212,12 @@ if(document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', function(){
     bindMobileChatFocus();
     if(typeof TrainerDrill !== 'undefined') TrainerDrill.loadDrills();
-    tryJillLocalPreview();
+    if(!openJohnnyExport()) tryJillLocalPreview();
   });
 } else {
   bindMobileChatFocus();
   if(typeof TrainerDrill !== 'undefined') TrainerDrill.loadDrills();
-  tryJillLocalPreview();
+  if(!openJohnnyExport()) tryJillLocalPreview();
 }
 
 </script>
@@ -10256,5 +10276,6 @@ if(document.readyState === 'loading'){
 <script src="https://studioinfinitycr.com/js/infinity-casino-floor.js?v=20260814refresh"></script>
 <script src="https://studioinfinitycr.com/js/infinity-modern-games.js?v=20260814refresh"></script>
 <script src="https://studioinfinitycr.com/js/infinity-tense-drop.js?v=20260814refresh"></script>
+<link rel="stylesheet" href="../css/infinity-portal-skin.css?v=20261207skin2">
 </body>
 </html>
