@@ -1453,6 +1453,13 @@ function studentAccessFlags(student) {
     jillProEnabled: student.jillProEnabled === true,
     companionEnabled: normalizeCompanionEnabled(student),
     claireEnabled: student.claireEnabled === true,
+    practiceEnabled: student.practiceEnabled === true,
+    practiceConfig: (student.practiceEnabled === true && student.practiceConfig && typeof student.practiceConfig === 'object')
+      ? {
+          level: student.practiceConfig.level === 'intermedio' ? 'intermedio' : 'principiante',
+          levelLabel: student.practiceConfig.level === 'intermedio' ? 'Intermedio' : 'Principiante'
+        }
+      : null,
     simulationEnabled: !!simOn,
     infinitySimulation: {
       enabled: !!simOn,

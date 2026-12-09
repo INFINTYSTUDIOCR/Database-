@@ -177,8 +177,9 @@ div[style*="background:rgba(0,0,0,0.7"],div[style*="background:rgba(0,0,0,0.8"]{
 .portal-nav-item[data-tab="alice"].active,#nav-alice.companion-nav.active{background:linear-gradient(135deg,#7C3AED,#D946EF)!important}
 .portal-nav-item[data-tab="claire"].active{background:linear-gradient(135deg,#F97316,#F59E0B)!important;box-shadow:0 6px 16px rgba(249,115,22,.35)!important}
 .portal-nav-item[data-tab="nexora"].active{background:linear-gradient(135deg,#2563EB,#7C3AED)!important;box-shadow:0 6px 16px rgba(37,99,235,.35)!important}
+.portal-nav-item[data-tab="practica"].active{background:linear-gradient(135deg,#7C3AED,#F97316)!important;box-shadow:0 6px 16px rgba(124,58,237,.35)!important}
 .portal-nav-item.active i{color:#fff!important}
-.portal-nav-item[data-tab="jill"] i{color:#0D9488}.portal-nav-item[data-tab="claire"] i{color:#F97316}.portal-nav-item[data-tab="progreso"] i{color:#7C3AED}.portal-nav-item[data-tab="recursos"] i{color:#D946EF}.portal-nav-item[data-tab="alice"] i{color:#C026D3}.portal-nav-item[data-tab="nexora"] i{color:#2563EB}
+.portal-nav-item[data-tab="jill"] i{color:#0D9488}.portal-nav-item[data-tab="claire"] i{color:#F97316}.portal-nav-item[data-tab="progreso"] i{color:#7C3AED}.portal-nav-item[data-tab="recursos"] i{color:#D946EF}.portal-nav-item[data-tab="alice"] i{color:#C026D3}.portal-nav-item[data-tab="nexora"] i{color:#2563EB}.portal-nav-item[data-tab="practica"] i{color:#7C3AED}
 .portal-nav-item.active i{color:#fff!important}
 /* generic cards alternate accent */
 #portal-content .tab-pane>.card:nth-of-type(3n+1),#portal-content .tab-pane>div>.card:nth-of-type(3n+1){border-top:4px solid #7C3AED!important}

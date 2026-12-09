@@ -23,7 +23,8 @@
 <script src="js/live-kpi-charts.js?v=20260814refresh"></script>
 <script src="js/jill-trainer-insights.js?v=20260814refresh"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="js/nexora-industry-map.js?v=20261207pack"></script>
+<script src="js/nexora-industry-map.js?v=20261207starname"></script>
+<script src="js/nexora-scenario-index.js?v=20261207assign"></script>
 <script src="js/nexora-simulation-program.js"></script>
 <script src="js/daily-inspiration.js"></script>
 <script src="js/tts-chunks.js?v=20261029voice"></script>
@@ -254,7 +255,7 @@ textarea.inp{resize:vertical;min-height:80px;}
 
 <!-- TOPBAR -->
 <div class="topbar">
-  <img class="tb-logo" id="tb-logo" src="prototype-cadamag/assets/brand/png/infinity-logo-horizontal-light.png" alt="Infinity Studio CR">
+  <img class="tb-logo" id="tb-logo" src="assets/logos/infinity-studio-wordmark.png" alt="Infinity Studio CR">
   <div class="tb-div"></div>
   <div>
     <div class="tb-title">Infinity Nexus Engine</div>
@@ -273,7 +274,7 @@ textarea.inp{resize:vertical;min-height:80px;}
 <div id="login-screen">
   <div class="login-wrap">
     <div class="login-card">
-      <img class="login-logo" id="login-logo" src="prototype-cadamag/assets/brand/png/infinity-symbol.png" alt="Infinity Studio CR">
+      <img class="login-logo" id="login-logo" src="assets/logos/infinity-studio-wordmark.png" alt="Infinity Studio CR">
       <div class="login-title">Infinity Nexus Engine</div>
       <div class="login-sub">Sistema integrado de calibración, análisis y entrega · Powered by Nexus Method</div>
       <div class="login-tabs" role="tablist" aria-label="Track">
@@ -665,7 +666,7 @@ textarea.inp{resize:vertical;min-height:80px;}
     <div class="form-group">
       <label class="form-label">Tipo de simulación</label>
       <select class="inp" id="nexora-type" onchange="syncNexoraEngineIndustryUI()">
-        <option value="mock_interview">STAR Mock Interview — Entrevista conductual (S→T→A→R)</option>
+        <option value="mock_interview">S.T.A.R Method Interview Simulation</option>
         <option value="customer_service">Customer Service — Atención al cliente</option>
         <option value="team_meeting">Team Meeting / Team Presentation — Reunión de equipo</option>
         <option value="problem_solving">Problem Solving — Resolución de crisis</option>
@@ -681,13 +682,18 @@ textarea.inp{resize:vertical;min-height:80px;}
     </div>
     <div class="form-group">
       <label class="form-label">Dificultad</label>
-      <select class="inp" id="nexora-difficulty">
+      <select class="inp" id="nexora-difficulty" onchange="syncNexoraEngineIndustryUI()">
         <option value="1">1 — Básico</option>
         <option value="2">2 — Elemental</option>
         <option value="3" selected>3 — Intermedio</option>
         <option value="4">4 — Avanzado</option>
         <option value="5">5 — Desafiante</option>
       </select>
+    </div>
+    <div class="form-group" id="nexora-scenario-group">
+      <label class="form-label">Escenario</label>
+      <select class="inp" id="nexora-scenario"></select>
+      <div id="nexora-scenario-hint" style="font-size:11px;color:var(--t2);margin-top:6px;line-height:1.5;"></div>
     </div>
     <div class="form-group">
       <label class="form-label">Justificación (opcional)</label>
@@ -696,6 +702,29 @@ textarea.inp{resize:vertical;min-height:80px;}
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('modal-nexora-justify')">Cancelar</button>
       <button class="btn btn-navy" style="background:#9B74FF;" onclick="confirmStudentNexora()"><i class="ti ti-sparkles"></i>Activar Nexora</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-practice-assign">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-title"><i class="ti ti-microphone" style="color:#7C3AED;"></i>Asignar Práctica</div>
+    <input type="hidden" id="practice-sid">
+    <div class="ib ib-navy">El estudiante no elige el nivel. Principiante practica una rutina, un tiempo a la vez. Intermedio practica libre durante diez minutos, con corrección.</div>
+    <div class="form-group">
+      <label class="form-label">Nivel</label>
+      <select class="inp" id="practice-level">
+        <option value="principiante">Principiante</option>
+        <option value="intermedio">Intermedio</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nota (opcional)</label>
+      <textarea class="inp" id="practice-justify" placeholder="Por qué este nivel..." style="min-height:70px;"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-practice-assign')">Cancelar</button>
+      <button class="btn btn-navy" style="background:#7C3AED;" onclick="confirmStudentPractice()"><i class="ti ti-microphone"></i>Activar Práctica</button>
     </div>
   </div>
 </div>
@@ -1572,6 +1601,7 @@ function openStudent(id){
     +(isMaster?('<button data-sid="'+id+'" data-tutor="alice" class="btn btn-sm" style="background:'+(studentAliceOn(s)?'rgba(192,132,252,0.18)':'rgba(255,255,255,0.05)')+';border:1px solid '+(studentAliceOn(s)?'#C084FC':'rgba(255,255,255,0.3)')+';color:'+(studentAliceOn(s)?'#C084FC':'var(--t2)')+';font-weight:700;" onclick="toggleStudentTutor(this.dataset.sid,this.dataset.tutor)"><i class="ti ti-toggle-right"></i> Alice '+(studentAliceOn(s)?'✓ ON':'OFF')+'</button>'):'')
     +(isMaster?('<button data-sid="'+id+'" class="btn btn-sm" style="background:'+(studentClaireOn(s)?'rgba(139,92,246,0.2)':'rgba(255,255,255,0.05)')+';border:1px solid '+(studentClaireOn(s)?'#C4B5FD':'rgba(255,255,255,0.3)')+';color:'+(studentClaireOn(s)?'#DDD6FE':'var(--t2)')+';font-weight:700;" onclick="toggleStudentClaire(this.dataset.sid)"><i class="ti ti-headphones"></i> Claire TOEIC '+(studentClaireOn(s)?'✓ ON':'OFF')+'</button>'):'')
     +(isMaster?('<button data-sid="'+id+'" class="btn btn-sm" style="background:'+(s.nexoraEnabled?'rgba(245,166,35,0.18)':'rgba(255,255,255,0.05)')+';border:1px solid '+(s.nexoraEnabled?'#F5A623':'rgba(255,255,255,0.3)')+';color:'+(s.nexoraEnabled?'#F5A623':'var(--t2)')+';font-weight:700;" onclick="toggleStudentNexora(this.dataset.sid)"><i class="ti ti-sparkles"></i> Nexora '+(s.nexoraEnabled?'✓ ON':'OFF')+'</button>'):'')
+    +(isMaster?('<button data-sid="'+id+'" class="btn btn-sm" style="background:'+(s.practiceEnabled?'rgba(124,58,237,0.18)':'rgba(255,255,255,0.05)')+';border:1px solid '+(s.practiceEnabled?'#7C3AED':'rgba(255,255,255,0.3)')+';color:'+(s.practiceEnabled?'#C4B5FD':'var(--t2)')+';font-weight:700;" onclick="toggleStudentPractice(this.dataset.sid)"><i class="ti ti-microphone"></i> Práctica '+practiceAssignLabel(s)+'</button>'):'')
     +(isMaster?('<button data-sid="'+id+'" class="btn btn-sm" style="background:'+(s.companionEnabled?'rgba(134,239,172,0.18)':'rgba(255,255,255,0.05)')+';border:1px solid '+(s.companionEnabled?'#86EFAC':'rgba(255,255,255,0.3)')+';color:'+(s.companionEnabled?'#86EFAC':'var(--t2)')+';font-weight:700;" onclick="toggleStudentCompanion(this.dataset.sid)"><i class="ti ti-messages"></i> Alice Libre '+(s.companionEnabled?'✓ ON':'OFF')+'</button>'):'')
     +(isMaster?('<button data-sid="'+id+'" class="btn btn-sm" title="Infinity Holdings · banking training (Simulation Foundation + desk)" style="background:'+(studentInfinityHoldingsOn(s)?'rgba(31,106,168,0.2)':'rgba(255,255,255,0.05)')+';border:1px solid '+(studentInfinityHoldingsOn(s)?'#79B9E8':'rgba(255,255,255,0.3)')+';color:'+(studentInfinityHoldingsOn(s)?'#79B9E8':'var(--t2)')+';font-weight:700;" onclick="toggleStudentInfinityHoldings(this.dataset.sid)"><i class="ti ti-building-bank"></i> Infinity Holdings '+(studentInfinityHoldingsOn(s)?'✓ ON':'OFF')+'</button>'):'')
 
@@ -5277,6 +5307,35 @@ function syncNexoraEngineIndustryUI(){
   if(groupEl){
     groupEl.style.opacity= NEXORA_INDUSTRY&&NEXORA_INDUSTRY.industryAffectsScenarioPool(type)?'1':'0.85';
   }
+  fillNexoraScenarioSelect();
+}
+
+function fillNexoraScenarioSelect(){
+  var typeEl=document.getElementById('nexora-type');
+  var indEl=document.getElementById('nexora-industry');
+  var diffEl=document.getElementById('nexora-difficulty');
+  var sel=document.getElementById('nexora-scenario');
+  var hint=document.getElementById('nexora-scenario-hint');
+  if(!sel||!typeEl||!indEl||!diffEl||typeof NEXORA_INDUSTRY==='undefined') return;
+  var cfg={type:typeEl.value,industry:indEl.value||'corporate',difficulty:parseInt(diffEl.value,10)||3};
+  var poolKey=NEXORA_INDUSTRY.scenarioPoolKey(cfg);
+  var prev=sel.value;
+  var rows=(window.NEXORA_SCENARIO_INDEX||[]).filter(function(r){
+    return r&&r.poolKey===poolKey&&(parseInt(r.diff,10)||3)===cfg.difficulty;
+  });
+  sel.innerHTML='';
+  rows.forEach(function(r){
+    var opt=document.createElement('option');
+    opt.value=r.id;
+    opt.textContent=r.title+(r.mode==='in_person'?' · en el escritorio':'');
+    sel.appendChild(opt);
+  });
+  if(prev&&rows.some(function(r){return r.id===prev;})) sel.value=prev;
+  if(hint){
+    hint.textContent=rows.length
+      ? 'Solo este escenario se reproduce. La voz sale del nombre de este caso y la piel es la de '+NEXORA_INDUSTRY.industryLabel(cfg)+'.'
+      : 'No hay un escenario de dificultad '+cfg.difficulty+' en '+NEXORA_INDUSTRY.industryLabel(cfg)+'.';
+  }
 }
 
 function toggleStudentNexora(sid){
@@ -5304,7 +5363,7 @@ async function confirmStudentNexora(){
   var difficulty = parseInt(document.getElementById('nexora-difficulty').value, 10);
   var s = DB[sid]; if(!s) return;
 
-  var typeLabels = {mock_interview:'STAR Mock Interview',customer_service:'Customer Service',team_meeting:'Team Meeting',problem_solving:'Problem Solving',presentation:'Executive Presentation',negotiation:'Negotiation',stakeholder:'Stakeholder Discussion'};
+  var typeLabels = {mock_interview:'S.T.A.R Method Interview Simulation',customer_service:'Customer Service',team_meeting:'Team Meeting',problem_solving:'Problem Solving',presentation:'Executive Presentation',negotiation:'Negotiation',stakeholder:'Stakeholder Discussion'};
 
   s.nexoraEnabled = true;
   s.nexoraJustification = justification;
@@ -5325,6 +5384,53 @@ async function confirmStudentNexora(){
   await logAction('Activó Nexora individual', ((s.info&&s.info.name)||sid)+' — '+(typeLabels[type]||type));
   closeModal('modal-nexora-justify');
   showToast('Nexora ON — '+(typeLabels[type]||type));
+  openStudent(sid);
+}
+
+function practiceAssignLabel(s){
+  if(!s || !s.practiceEnabled) return 'OFF';
+  var name = (s.practiceConfig && s.practiceConfig.levelLabel) || 'ON';
+  return name+' ✓';
+}
+
+function toggleStudentPractice(sid){
+  if(!hasMasterAccess()) return;
+  var s = DB[sid]; if(!s) return;
+  if(s.practiceEnabled){
+    confirmAction('Desactivar Práctica', '¿Desactivar Práctica para '+((s.info&&s.info.name)||'este estudiante')+'?', async function(){
+      s.practiceEnabled = false;
+      await dbSet('infinity_students', sid, s); DB[sid]=s;
+      showToast('Práctica OFF'); openStudent(sid);
+    }, 'Sí, desactivar');
+  } else {
+    document.getElementById('practice-sid').value = sid;
+    document.getElementById('practice-justify').value = '';
+    var lv = (s.practiceConfig && s.practiceConfig.level) === 'intermedio' ? 'intermedio' : 'principiante';
+    document.getElementById('practice-level').value = lv;
+    showModal('modal-practice-assign');
+  }
+}
+
+async function confirmStudentPractice(){
+  var sid = document.getElementById('practice-sid').value;
+  var level = document.getElementById('practice-level').value === 'intermedio' ? 'intermedio' : 'principiante';
+  var levelLabel = level === 'intermedio' ? 'Intermedio' : 'Principiante';
+  var justification = document.getElementById('practice-justify').value.trim();
+  var s = DB[sid]; if(!s) return;
+  s.practiceEnabled = true;
+  s.practiceConfig = {
+    level: level,
+    levelLabel: levelLabel,
+    setAt: new Date().toISOString(),
+    setBy: SESSION.name
+  };
+  s.practiceJustification = justification;
+  if(!s.notes) s.notes = [];
+  s.notes.push({ date:new Date().toISOString(), trainer:SESSION.name, text:'Práctica activada — '+levelLabel+(justification?' · '+justification:''), phase:parseInt((s.info&&s.info.phase))||1 });
+  await dbSet('infinity_students', sid, s); DB[sid]=s;
+  await logAction('Activó Práctica individual', ((s.info&&s.info.name)||sid)+' — '+levelLabel);
+  closeModal('modal-practice-assign');
+  showToast('Práctica ON — '+levelLabel);
   openStudent(sid);
 }
 
@@ -8140,5 +8246,6 @@ runAIAnalysis = async function(){
   }
 })();
 </script>
+<link rel="stylesheet" href="css/infinity-engine-skin.css?v=20261209skin">
 </body>
 </html>

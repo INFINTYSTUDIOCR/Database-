@@ -890,6 +890,7 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
   <div class="portal-nav-item" data-tab="notas" onclick="switchPortalTab('notas')"><i class="ti ti-notes"></i>Notas</div>
   <div class="portal-nav-item" data-tab="jill" id="nav-jill" style="display:none;" onclick="switchPortalTab('jill')"><i class="ti ti-message-circle"></i>Jill</div>
   <div class="portal-nav-item" data-tab="alice" id="nav-alice" style="display:none;" onclick="switchPortalTab('alice')"><i class="ti ti-robot"></i>Alice</div>
+  <div class="portal-nav-item" data-tab="practica" id="nav-practica" style="display:none;" onclick="switchPortalTab('practica')"><i class="ti ti-microphone"></i>Práctica</div>
   <div class="portal-nav-item" data-tab="nexora" id="nav-nexora" style="display:none;" onclick="switchPortalTab('nexora');setTimeout(function(){ ensureNexoraTab(window._currentStudent); },100);"><i class="ti ti-sparkles"></i>Nexora</div>
   <div class="portal-nav-item" data-tab="nexora-exam" id="nav-nexora-exam" style="display:none;" onclick="switchPortalTab('nexora-exam')"><i class="ti ti-plane"></i>Examen</div>
   <div class="portal-nav-item" data-tab="claire" id="nav-claire" style="display:none;" onclick="switchPortalTab('claire')"><i class="ti ti-headphones"></i>Claire</div>
@@ -1148,6 +1149,7 @@ function switchPortalTab(tab){
   if(tab === 'jill' && s && !studentJillTabOn(s)) tab = 'progreso';
   if(tab === 'claire' && s && !studentClaireOn(s)) tab = 'progreso';
   if(tab === 'nexora' && s && !studentNexoraOn(s)) tab = 'progreso';
+  if(tab === 'practica' && s && !studentPracticeOn(s)) tab = 'progreso';
   if(tab === 'nexora-exam' && s && !portalStudentIsJosue(s)) tab = 'progreso';
   var prevTab = window._activePortalTab || 'progreso';
   if(tab !== prevTab && prevTab) window._portalPrevTab = prevTab;
@@ -1184,6 +1186,7 @@ function switchPortalTab(tab){
     mountJosueExaminer();
   }
   if(tab==='nexora' && portalStudentIsJosue(s)) mountJosueNexoraExam();
+  if(tab==='practica') mountPracticeFrame(s);
   if(tab==='progreso'){
     var ps = CURRENT_STUDENT || window._currentStudent || window._portalStudent;
     if(ps) setTimeout(function(){ initPortalLiveCharts(ps); },80);
@@ -1362,6 +1365,8 @@ function applyServerStudentFlags(d){
   if(typeof d.jillProEnabled === 'boolean') CURRENT_STUDENT.jillProEnabled = d.jillProEnabled;
   if(typeof d.companionEnabled === 'boolean') CURRENT_STUDENT.companionEnabled = d.companionEnabled;
   if(typeof d.claireEnabled === 'boolean') CURRENT_STUDENT.claireEnabled = d.claireEnabled;
+  if(typeof d.practiceEnabled === 'boolean') CURRENT_STUDENT.practiceEnabled = d.practiceEnabled;
+  if(d.practiceConfig && typeof d.practiceConfig === 'object') CURRENT_STUDENT.practiceConfig = d.practiceConfig;
   if(d.companionEnabled === true || d.companionEnabled === 'true' || d.companionEnabled === 1) CURRENT_STUDENT.companionEnabled = true;
   if(typeof d.simulationEnabled === 'boolean') CURRENT_STUDENT.simulationEnabled = d.simulationEnabled;
   if(d.infinitySimulation && typeof d.infinitySimulation === 'object'){
@@ -1630,6 +1635,7 @@ function showPortal(s){
     +'<div class="tab-pane" id="tp-alice"><div id="alice-root"></div></div>'
     +'<div class="tab-pane" id="tp-nexora-exam"><iframe id="josue-exam-frame" title="Examen" style="width:100%;min-height:calc(100vh - 96px);border:0;border-radius:12px;background:#f4f1ea;"></iframe></div>'
     +'<div class="tab-pane" id="tp-claire"><div id="claire-root"></div></div>'
+    +'<div class="tab-pane" id="tp-practica"><iframe id="practice-frame" title="Práctica" style="width:100%;min-height:calc(100vh - 96px);border:0;border-radius:12px;background:#F8F8FB;"></iframe></div>'
     +'<div class="tab-pane" id="tp-nexora"><div id="nexora-root">'
     +'<div style="background:linear-gradient(135deg,#0a0a0f,#1a1a28);border-radius:12px;padding:1.5rem;color:white;border:1px solid rgba(245,166,35,0.2);">'
     +'<div style="font-size:10px;letter-spacing:0.2em;color:#F5A623;margin-bottom:4px;font-weight:800;">STUDIO INFINITY CR</div>'
@@ -2243,6 +2249,21 @@ function studentPortalAccessOk(s){
 function studentNexoraOn(s){
   if(portalStudentIsJosue(s)) return studentPortalAccessOk(s);
   return studentPortalAccessOk(s) && !!s.nexoraEnabled;
+}
+function studentPracticeOn(s){
+  return studentPortalAccessOk(s) && !!(s && s.practiceEnabled);
+}
+function practiceLevelOf(s){
+  return (s && s.practiceConfig && s.practiceConfig.level === 'intermedio') ? 'intermedio' : 'principiante';
+}
+function mountPracticeFrame(s){
+  var frame = document.getElementById('practice-frame');
+  if(!frame || !studentPracticeOn(s)) return;
+  var src = 'infinity-practice.html?v=20261209wire&level=' + encodeURIComponent(practiceLevelOf(s)) + '&sid=' + encodeURIComponent(s.id || '');
+  if(frame.getAttribute('data-src') !== src){
+    frame.setAttribute('data-src', src);
+    frame.src = src;
+  }
 }
 
 // ── TUTOR ACCESS (Alice / Jill ON-OFF — master en Engine) ───
@@ -8038,6 +8059,8 @@ function applySystemMode(s){
   if(navJill)  navJill.style.display  = studentJillTabOn(s)  ? 'flex' : 'none';
   if(navAlice) navAlice.style.display = studentAliceTabOn(s) ? 'flex' : 'none';
   if(navClaire) navClaire.style.display = studentClaireOn(s) ? 'flex' : 'none';
+  var navPractica = document.getElementById('nav-practica');
+  if(navPractica) navPractica.style.display = studentPracticeOn(s) ? 'flex' : 'none';
   syncAliceNavLabel(s);
   syncJillNavLabel(s);
 
@@ -8048,6 +8071,7 @@ function applySystemMode(s){
   else if(active === 'jill' && !studentJillTabOn(s)) switchPortalTab('progreso');
   else if(active === 'claire' && !studentClaireOn(s)) switchPortalTab('progreso');
   else if(active === 'nexora' && !studentNexoraOn(s)) switchPortalTab('progreso');
+  else if(active === 'practica' && !studentPracticeOn(s)) switchPortalTab('progreso');
 }
 
 // ── KEEP RENDER ALIVE (ping every 8 min to prevent cold starts) ──
@@ -10049,6 +10073,6 @@ if(document.readyState === 'loading'){
 <script src="js/infinity-casino-floor.js?v=20260814slower1"></script>
 <script src="js/infinity-modern-games.js?v=20260814refresh"></script>
 <script src="js/infinity-tense-drop.js?v=20260814refresh"></script>
-<link rel="stylesheet" href="css/infinity-portal-skin.css?v=20261207skin2">
+<link rel="stylesheet" href="css/infinity-portal-skin.css?v=20261209skin">
 </body>
 </html>
