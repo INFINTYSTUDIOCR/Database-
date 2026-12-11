@@ -2258,7 +2258,7 @@ function practiceLevelOf(s){
 function mountPracticeFrame(s){
   var frame = document.getElementById('practice-frame');
   if(!frame || !studentPracticeOn(s)) return;
-  var src = 'infinity-practice.html?v=20261209wire&level=' + encodeURIComponent(practiceLevelOf(s)) + '&sid=' + encodeURIComponent(s.id || '');
+  var src = 'infinity-practice.html?v=20261211oral&level=' + encodeURIComponent(practiceLevelOf(s)) + '&sid=' + encodeURIComponent(s.id || '');
   if(frame.getAttribute('data-src') !== src){
     frame.setAttribute('data-src', src);
     frame.src = src;

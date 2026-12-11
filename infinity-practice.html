@@ -77,6 +77,7 @@ input.in.good{border-color:#16A34A;background:#F0FDF4}input.in.bad{border-color:
 .phb{height:8px;background:#EEE;border-radius:6px;overflow:hidden}.phb i{display:block;height:100%;background:var(--g);border-radius:6px}
 .tcs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
 .tc{border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;background:#F4F4F5;color:#3F3F46}.tc.done{background:#ECFDF5;color:#047857}.tc.now{background:#5B21B6;color:#fff}
+button.tc{border:0;cursor:pointer;font-family:inherit}
 .micb{display:inline-flex;align-items:center;gap:8px;border:2px solid #DDD0FF;background:#fff;color:var(--v);border-radius:14px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer}
 .micb.rec{background:#FEF2F2;border-color:#DC2626;color:#DC2626;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
@@ -87,6 +88,7 @@ input.in.good{border-color:#16A34A;background:#F0FDF4}input.in.bad{border-color:
 <section id="learn" class="hide"></section>
 <section id="pb" class="hide"><button class="back" onclick="goHome()">← Volver</button><div class="pgrid"><div id="pbm"></div><aside><div class="card" id="routeCard"></div><div class="card"><div class="step">Racha limpia</div><div class="big" id="sk">0 de 3</div><div class="dots" id="dots"></div><div class="sub" style="margin-top:10px">Tres rondas limpias seguidas y pasás al siguiente tiempo.</div></div></aside></div></section>
 <section id="res" class="hide"></section>
+<section id="oral" class="hide"></section>
 <section id="pi" class="hide"><button class="back" onclick="goHome()">← Volver</button>
 <div class="pgrid"><div>
 <div class="card" id="iMain"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="step">Práctica libre</div><b style="font-size:18px">Contame qué hiciste esta semana</b></div><div class="timer" id="tm">10:00</div></div>
@@ -150,11 +152,12 @@ function pickR(){var i,P2=POOL;do{i=Math.floor(Math.random()*P2.length)}while(P2
 
 var PH=[{n:'Tiempos base',ks:['past','pc','pf','pp','ppc']},{n:'Modales',ks:['will','would','should','could','must','may']},{n:'Perfectos y negativos',ks:['shave','snhave','hbi','wlhave','wdhave','wdnhave','wlnhave']},{n:'Mezclas',ks:['mix1','mix2','mix3']}];
 function phOf(k){for(var i=0;i<PH.length;i++)if(PH[i].ks.indexOf(k)>=0)return i;return 0}
-function phDone(p){return PH[p].ks.filter(function(k){return ORDER.indexOf(k)<si}).length}
+function phDone(p){return PH[p].ks.filter(function(k){return unlockAll?mastered.indexOf(k)>=0:ORDER.indexOf(k)<si}).length}
 function routeHome(){var cur=phOf(ORDER[Math.min(si,ORDER.length-1)]);
  var cards=PH.map(function(p,i){var d=phDone(i),n=p.ks.length,st=d==n?'done':i==cur?'now':'wait';return '<div class="ph '+st+'"><div class="phn">'+(d==n?'✓':i+1)+'</div><b>'+p.n+'</b><div class="phb"><i style="width:'+Math.round(d/n*100)+'%"></i></div><small>'+d+' de '+n+'</small></div>'}).join('');
- var chips=PH[cur].ks.map(function(k){var ix=ORDER.indexOf(k);return '<span class="tc '+(ix<si?'done':ix==si?'now':'')+'">'+(ix<si?'✓ ':'')+sname(k)+'</span>'}).join('');
- return '<div class="phs">'+cards+'</div><div class="tcs"><span class="step" style="margin:0 6px 0 0">'+PH[cur].n+'</span>'+chips+'</div>'}
+ var chipKeys=unlockAll?ORDER:PH[cur].ks;
+ var chips=chipKeys.map(stageBtn).join('');
+ return '<div class="phs">'+cards+'</div><div class="tcs"><span class="step" style="margin:0 6px 0 0">'+(unlockAll?'Todos los tiempos':PH[cur].n)+'</span>'+chips+'</div>'}
 function routeSide(){var k=ORDER[Math.min(si,ORDER.length-1)],p=phOf(k),d=phDone(p),n=PH[p].ks.length,nx=ORDER[si+1];
  return '<div class="step">Tu ruta</div><div class="sub" style="font-size:12.5px">Fase '+(p+1)+' de '+PH.length+' · '+PH[p].n+'</div><div class="big" style="font-size:21px;margin:6px 0 10px">'+sname(k)+'</div><div class="phb"><i style="width:'+Math.round(d/n*100)+'%"></i></div><div class="sub" style="font-size:12.5px;margin-top:8px">'+d+' de '+n+' en esta fase'+(nx?' · Sigue: '+sname(nx):'')+'</div>'}
 
@@ -173,21 +176,34 @@ function mic(t){var b=$('mic_'+t),msg=$('micmsg');if(!SR){msg.textContent='Este 
  rec.onend=function(){listening=false;b.classList.remove('rec');b.querySelector('span').textContent='Hablar'};
  rec.onerror=function(){listening=false;b.classList.remove('rec');b.querySelector('span').textContent='Hablar';msg.textContent='No pude usar el micrófono. Revisá el permiso del navegador o escribí la rutina.'};
  try{rec.start()}catch(e){}}
-function stage(){return ORDER[si]}
-function show(id){['home','learn','pb','res','pi'].forEach(function(x){$(x).classList.toggle('hide',x!=id)})}
-function goHome(){clearInterval(tmr);show('home');home()}
+function stage(){return reviewK||ORDER[Math.min(si,ORDER.length-1)]}
+function stageBtn(k){
+ var ix=ORDER.indexOf(k), done=mastered.indexOf(k)>=0||(!unlockAll&&ix<si), open=unlockAll||ix<=si;
+ var cls=done?'done':(ix===si?'now':'');
+ if(!open) return '<span class="tc">'+sname(k)+'</span>';
+ return '<button type="button" class="tc '+cls+'" onclick="openStage(\''+k+'\')">'+(done?'✓ ':'')+sname(k)+'</button>';
+}
+function openStage(k){
+ var ix=ORDER.indexOf(k);
+ if(ix<0||(!unlockAll&&ix>si)) return;
+ reviewK=(unlockAll||ix<si)?k:null;
+ enter();
+}
+function show(id){['home','learn','pb','res','pi','oral'].forEach(function(x){$(x).classList.toggle('hide',x!=id)})}
+function goHome(){clearInterval(tmr);clearInterval(oralTick);reviewK=null;show('home');home()}
 function home(){
  if(lvl<0){
   $('home').innerHTML='<div class="card"><div class="step">Práctica</div><h2 style="font-size:26px;margin:6px 0 8px">Todavía no está asignada</h2><p class="sub">Tu trainer la activa en el engine y elige Principiante o Intermedio. El nivel no cambia solo.</p></div>';
   return;
  }
+ var oralBtn='<button class="btn ghost" onclick="startOral()">Estoy listo · escenario oral</button>';
  var h='';
- if(lvl==0){var k=stage(),ex=POOL[0];
-  h='<div class="hero"><small>Tu práctica de hoy</small><h2>Rutina · '+sname(k)+'</h2><p>Cada ronda te da una rutina distinta y te pide hacerla en un tiempo y con un pronombre. Podés escribirla o decirla con el micrófono. Tiempos, posesivos, artículos y preposiciones se practican juntos.</p><button class="btn" onclick="enter()">Empezar</button></div>'+
-  '<div class="card"><div class="step">Tu ruta</div>'+routeHome()+'</div>'+
-  '<div class="two"><div class="card"><div class="stat">'+si+' de '+ORDER.length+'<small>Tiempos dominados</small></div></div><div class="card"><div class="stat">'+streak+' de 3<small>Racha limpia en este tiempo</small></div></div></div>';
+ if(lvl==0){var k=stage();
+  h='<div class="hero"><small>Tu práctica de hoy</small><h2>'+(unlockAll?'Todo abierto · ':'')+'Rutina · '+sname(k)+'</h2><p>Cada ronda arma una rutina nueva. Podés escribirla o decirla. Cuando te sientas listo, el escenario oral mezcla presente, pasado, futuro, posibilidad y progresivo en una sola historia.</p><div class="row"><button class="btn" onclick="reviewK=null;enter()">Empezar</button>'+oralBtn+(unlockAll?'<button class="btn ghost" onclick="startI()">Práctica libre</button>':'')+'</div></div>'+
+  '<div class="card"><div class="step">Tu ruta'+(unlockAll?' · podés entrar a cualquier tiempo o repasar':'')+'</div>'+routeHome()+'</div>'+
+  '<div class="two"><div class="card"><div class="stat">'+mastered.length+' de '+ORDER.length+'<small>Tiempos dominados</small></div></div><div class="card"><div class="stat">'+streak+' de 3<small>Racha limpia en este tiempo</small></div></div></div>';
  }else{
-  h='<div class="hero"><small>Tu práctica de hoy</small><h2>Práctica libre · 10 minutos</h2><p>Contame qué hiciste esta semana. Yo te corrijo lo más importante y vos lo repetís bien.</p><button class="btn" onclick="startI()">Empezar</button></div>'+
+  h='<div class="hero"><small>Tu práctica de hoy</small><h2>Práctica libre · 10 minutos</h2><p>Contame qué hiciste esta semana. Yo te corrijo lo más importante y vos lo repetís bien. Si te sentís listo, pasá al escenario oral.</p><div class="row"><button class="btn" onclick="startI()">Empezar</button>'+oralBtn+'</div></div>'+
   '<div class="two"><div class="card"><div class="stat">'+doneI+' prácticas<small>Completadas en esta sesión</small></div></div><div class="card"><div class="stat" style="font-size:22px">'+(lastFoc||'Sin datos aún')+'<small>Áreas en foco</small></div></div></div>'}
  $('home').innerHTML=h}
 function enter(){if(learnSeen[si]){startRound()}else{showLearn()}}
@@ -196,7 +212,7 @@ function showLearn(){var k=stage(),ex=pickR(),h='<button class="back" onclick="g
  else h+='<div class="formula"><span class="sub">Fórmula</span><b>'+TN[k][1]+'</b><div class="sub">'+TN[k][2]+' '+TN[k][3]+'</div></div>';
  h+='<div class="step" style="margin-top:14px">La misma rutina en presente</div><div class="base">'+para(ex,PR[0],'base',true,'chgx')+'</div><div class="step">Y en '+sname(k)+'</div><div class="base" style="background:#FBF9FF;border:2px solid #DDD0FF">'+para(ex,PR[0],k,true,'chg')+'</div><div class="sub">Lo que cambia está resaltado. Los artículos, las preposiciones y los posesivos se quedan igual.</div><div class="row"><button class="btn" onclick="learnSeen[si]=1;startRound()">Practicar</button></div></div>';
  $('learn').innerHTML=h;show('learn')}
-function startRound(){P=rnd(PR);R=pickR();var k=stage();curK=k;exps=R.map(function(s,i){return form(s,P,kFor(k,i))});rerr=[];SAY=[];drawPractice();show('pb')}
+function startRound(){P=PR[randInt(PR.length)];R=freshRoutine().items;var k=stage();curK=k;exps=R.map(function(s,i){return form(s,P,kFor(k,i))});rerr=[];SAY=[];drawPractice();show('pb')}
 function drawPractice(){var k=stage(),ex=para(R,PR[0],'base',false),ask=(MIX[k]?'Hacé esta rutina con "'+P.p+'": las primeras 5 acciones en <b>'+TN[MIX[k][0]][0]+'</b> y las últimas 4 en <b>'+TN[MIX[k][1]][0]+'</b>.':'Hacé esta rutina en <b>'+TN[k][0]+'</b>, con "'+P.p+'".'),h='<div class="card"><div class="step">Ronda de práctica</div>';
  if(MIX[k])h+='<span class="pill '+TN[MIX[k][0]][4]+'">Primeras 5 · '+TN[MIX[k][0]][0]+'</span><span class="pill '+TN[MIX[k][1]][4]+'">Últimas 4 · '+TN[MIX[k][1]][0]+'</span>';
  else h+='<span class="pill '+TN[k][4]+'">'+TN[k][0]+'</span>';
@@ -234,21 +250,36 @@ function evalText(a){var full=norm(a),pos=0,out=[],used={};
   var typed=best>=0?segs[best]:'';if(best>=0)used[best]=1;out.push(mkErr(i,typed,e))});
  return out}
 function submit(){var a=$('in').value.trim();if(!a)return;rerr=evalText(a);
- if(rerr.length===0)streak++;else streak=0;passedNow=streak>=3;showRes()}
+ var clean=rerr.length===0,k=stage();
+ if(reviewK||unlockAll){
+  if(clean) streakMap[k]=(streakMap[k]||0)+1; else streakMap[k]=0;
+  if((streakMap[k]||0)>=3&&mastered.indexOf(k)<0) mastered.push(k);
+  passedNow=(streakMap[k]||0)>=3;
+ }else{
+  if(clean) streak++; else streak=0;
+  passedNow=streak>=3;
+  if(passedNow&&mastered.indexOf(k)<0) mastered.push(k);
+ }
+ saveProgress();showRes()}
 function showRes(){var tot=exps.length,ok=tot-rerr.length,pct=Math.round(ok/tot*100),col=pct==100?'#16A34A':pct>=70?'#7C3AED':'#F97316';SAY=[];
  var cc={'Artículo o posesivo':'c4','Preposición':'c5','Forma del verbo':'c3','Pronombre':'c1','Frase faltante':'c2','Orden':'c2'};
  var sum=rerr.length?ok+' de '+tot+' acciones correctas. Mirá abajo qué falló y por qué.':'Rutina completa sin errores.';
  var h='<div class="card"><div class="score"><div class="ring" style="background:conic-gradient('+col+' '+pct+'%,#EEE '+pct+'%)"><b style="color:'+col+'">'+pct+' %</b></div><div><div class="step">Resultado de la ronda</div><div class="big">'+ok+' de '+tot+' acciones correctas '+spk([[sum,'es-ES']])+'</div>'+(rerr.length?'<div class="sub" style="margin-top:6px">Mirá abajo qué falló y por qué.</div>':'<div class="sub" style="margin-top:6px">Rutina completa sin errores ✓</div>')+'</div></div>';
  if(passedNow)h+='<div class="why" style="border-left-color:#16A34A;background:#F0FDF4;margin-top:16px"><b>Dominaste '+sname(stage())+'.</b> Tres rondas limpias seguidas.</div>';
- else h+='<div class="sub" style="margin-top:14px">Racha limpia: '+streak+' de 3.</div>';
+ else h+='<div class="sub" style="margin-top:14px">Racha limpia: '+((reviewK||unlockAll)?(streakMap[stage()]||0):streak)+' de 3.</div>';
  h+='</div>';
  rerr.forEach(function(r){var say=[[r.typed?'Escribiste: '+r.typed:'No escribiste esta acción','es-ES'],['Correcto: '+r.good,'en-US']].concat(r.why.map(function(w){return [w,'es-ES']}));
   h+='<div class="card err"><h4>Acción '+r.n+' · '+r.cats.map(function(c){return '<span class="chip '+cc[c]+'">'+c+'</span>'}).join(' ')+' '+spk(say)+'</h4>'+
   '<div class="ln"><small>Escribiste</small>'+(r.typed?hl(r.typed,r.good,'xb'):'<span class="xb">(no la escribiste)</span>')+'</div><div class="ln"><small>Correcto</small>'+hl(r.good,r.typed||'','xg')+'</div>'+
   r.why.map(function(w){return '<div class="why">'+w+'</div>'}).join('')+'</div>'});
- h+='<div class="row" style="margin-bottom:30px"><button class="btn" onclick="afterRes()">'+(passedNow?(si+1>=ORDER.length?'Terminar':'Siguiente tiempo'):'Otra ronda')+'</button></div>';
+ h+=(reviewK||unlockAll)
+  ?'<div class="row" style="margin-bottom:30px"><button class="btn" onclick="startRound()">Otra ronda</button><button class="btn ghost" onclick="goHome()">Volver</button></div>'
+  :'<div class="row" style="margin-bottom:30px"><button class="btn" onclick="afterRes()">'+(passedNow?(si+1>=ORDER.length?'Terminar':'Siguiente tiempo'):'Otra ronda')+'</button></div>';
  $('res').innerHTML=h;side();show('res');window.scrollTo(0,0)}
-function afterRes(){if(passedNow){si++;streak=0;if(si>=ORDER.length){finishAll();return}showLearn()}else startRound()}
+function afterRes(){
+ if(reviewK||unlockAll){reviewK=null;saveProgress();goHome();return}
+ if(passedNow){si++;streak=0;saveProgress();if(si>=ORDER.length){finishAll();return}showLearn()}
+ else startRound()}
 function finishAll(){startFinal()}
 var finalTries=0;
 function startFinal(){P=rnd(PR);R=pickR();curK=rnd(['past','pc','pf','will']);exps=R.map(function(s,i){return form(s,P,curK)});SAY=[];
@@ -262,14 +293,183 @@ function finalSend(){var a=$('fin').value.trim();if(!a)return;var e=evalText(a);
  if(!e.length){$('finOut').innerHTML='<div class="why" style="border-left-color:#16A34A;background:#F0FDF4;margin-top:14px"><b>Prueba superada.</b> Dijiste la rutina completa sin errores. Seguís en Principiante hasta que tu trainer te suba.</div><div class="row"><button class="btn" onclick="goHome()">Volver</button></div>'}
  else{var cc={'Artículo o posesivo':'c4','Preposición':'c5','Forma del verbo':'c3','Pronombre':'c1','Frase faltante':'c2','Orden':'c2'};
   $('finOut').innerHTML='<div class="sub" style="margin-top:14px"><b>'+(exps.length-e.length)+' de '+exps.length+' acciones correctas.</b> Intentá de nuevo.</div>'+e.map(function(r){return '<div class="err card" style="margin-top:10px"><h4>Acción '+r.n+' · '+r.cats.map(function(c){return '<span class="chip '+cc[c]+'">'+c+'</span>'}).join(' ')+'</h4><div class="ln"><small>Escribiste</small>'+(r.typed?hl(r.typed,r.good,'xb'):'<span class="xb">(no la dijiste)</span>')+'</div><div class="ln"><small>Correcto</small>'+hl(r.good,r.typed||'','xg')+'</div>'+r.why.map(function(w){return '<div class="why">'+w+'</div>'}).join('')+'</div>'}).join('')+'<div class="row"><button class="btn" onclick="startFinal()">Otra rutina</button></div>'}}
-function bootPractice(){
+var sid='',unlockAll=false,reviewK=null,mastered=[],seen=[],streakMap={},sessionSeen={},oralPasses=0,oral=null,oralT0=0,oralTick=null;
+var ACTS=[
+ A('wake up','woke up','woken up','waking up',' in the morning'),
+ A('go','went','gone','going',' to the bathroom'),
+ A('take','took','taken','taking',' a shower'),
+ A('make','made','made','making',' [my] breakfast'),
+ A('read','read','read','reading',' a newspaper'),
+ A('drive','drove','driven','driving',' to [my] office'),
+ A('check','checked','checked','checking',' [my] emails'),
+ A('talk','talked','talked','talking',' with [my] team'),
+ A('eat','ate','eaten','eating',' lunch with [my] colleagues'),
+ A('finish','finished','finished','finishing',' [my] report'),
+ A('leave','left','left','leaving',' the office'),
+ A('buy','bought','bought','buying',' fruit at the market'),
+ A('cook','cooked','cooked','cooking',' dinner for [my] family'),
+ A('wash','washed','washed','washing',' the dishes'),
+ A('watch','watched','watched','watching',' a movie with [my] kids'),
+ A('call','called','called','calling',' [my] mother'),
+ A('write','wrote','written','writing',' notes in [my] notebook'),
+ A('send','sent','sent','sending',' a message to [my] teacher'),
+ A('meet','met','met','meeting',' [my] friend at the park'),
+ A('pay','paid','paid','paying',' [my] bills at the bank'),
+ A('take','took','taken','taking',' the bus to [my] house'),
+ A('clean','cleaned','cleaned','cleaning',' [my] kitchen'),
+ A('drink','drank','drunk','drinking',' coffee in [my] kitchen'),
+ A('open','opened','opened','opening',' [my] book on the desk'),
+ A('listen','listened','listened','listening',' to a podcast'),
+ A('put','put','put','putting',' the food in [my] bag'),
+ A('turn off','turned off','turned off','turning off',' the light'),
+ A('walk','walked','walked','walking',' to the supermarket')
+];
+function randInt(n){
+ if(n<=1) return 0;
+ var max=Math.floor(0x100000000/n)*n, buf=new Uint32Array(1), x;
+ if(window.crypto&&crypto.getRandomValues){
+  do{ crypto.getRandomValues(buf); x=buf[0]; }while(x>=max);
+  return x%n;
+ }
+ return Math.floor((Date.now()+Math.random()*0x100000000)%n);
+}
+function shuffle(arr){
+ var a=arr.slice(),i,j,t;
+ for(i=a.length-1;i>0;i--){ j=randInt(i+1); t=a[i]; a[i]=a[j]; a[j]=t; }
+ return a;
+}
+function uidCode(){
+ var alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='', i;
+ for(i=0;i<6;i++) s+=alphabet[randInt(alphabet.length)];
+ return s;
+}
+function buildRoutine(){
+ var code=uidCode();
+ var chosen=shuffle(ACTS).slice(0,8);
+ chosen.push(A('write','wrote','written','writing',' the code '+code+' on [my] note'));
+ chosen=shuffle(chosen);
+ return {items:chosen, fp:chosen.map(function(a){return a.v+'|'+a.r}).join('~'), code:code};
+}
+function freshRoutine(){
+ var built, i;
+ for(i=0;i<16;i++){
+  built=buildRoutine();
+  if(seen.indexOf(built.fp)<0 && !sessionSeen[built.fp]) break;
+ }
+ seen.push(built.fp);
+ if(seen.length>80) seen=seen.slice(-80);
+ sessionSeen[built.fp]=1;
+ return built;
+}
+function lsKey(){return 'infinity_practice_progress_'+(sid||'local')}
+function snapshot(){
+ return {v:1,si:si,streak:streak,learnSeen:learnSeen,mastered:mastered,seen:seen,streakMap:streakMap,unlockAll:!!unlockAll,oralPasses:oralPasses,updatedAt:new Date().toISOString()};
+}
+function applySnap(p){
+ if(!p||typeof p!=='object') return;
+ if(typeof p.si==='number') si=Math.max(0,Math.min(ORDER.length,p.si));
+ if(typeof p.streak==='number') streak=p.streak;
+ if(p.learnSeen) learnSeen=p.learnSeen;
+ if(Array.isArray(p.mastered)) mastered=p.mastered.filter(function(k){return ORDER.indexOf(k)>=0});
+ if(Array.isArray(p.seen)) seen=p.seen.slice(-80);
+ if(p.streakMap) streakMap=p.streakMap;
+ if(p.unlockAll) unlockAll=true;
+ if(typeof p.oralPasses==='number') oralPasses=p.oralPasses;
+}
+async function loadProgress(){
+ try{ applySnap(JSON.parse(localStorage.getItem(lsKey())||'null')); }catch(e){}
+ try{
+  if(sid && parent && parent.dbGetStudentRow){
+   var row=await parent.dbGetStudentRow(sid);
+   if(row && row.data && row.data.practiceProgress) applySnap(row.data.practiceProgress);
+  }
+ }catch(e){}
+ if(unlockAll) $('subT').textContent=(lvl?'Intermedio':'Principiante')+' · todo abierto';
+}
+function saveProgress(){
+ var snap=snapshot();
+ try{ localStorage.setItem(lsKey(), JSON.stringify(snap)); }catch(e){}
+ if(!sid) return;
+ try{
+  if(!(parent && parent.dbGetStudentRow && parent.dbSet)) return;
+  parent.dbGetStudentRow(sid).then(function(row){
+   if(!row||!row.data) return;
+   var s=row.data;
+   s.practiceProgress=snap;
+   if(parent.CURRENT_STUDENT && parent.CURRENT_STUDENT.id===sid) parent.CURRENT_STUDENT.practiceProgress=snap;
+   parent.dbSet('infinity_students', sid, s);
+  });
+ }catch(e){}
+}
+var ORAL_SIT=['Le contás a un amigo cómo te fue el día y qué sigue.','Explicás un plan que cambió a mitad de camino.','Contás qué pasó en el trabajo y qué vas a hacer después.','Hablás de un viaje corto: lo que ya pasó, lo que está pasando y lo que podría pasar.'];
+var ORAL_PLACES=['the market','the office','the bank','the park','the airport','the station','the clinic','the library','the cafe','the school','the hotel','the gym'];
+var ORAL_PEOPLE=['Ana','Luis','Sofia','Diego','Marcos','Elena','Paula','Andres','Lucia','Carmen','Jorge','Nora'];
+function buildOral(){
+ var place=ORAL_PLACES[randInt(ORAL_PLACES.length)];
+ var person=ORAL_PEOPLE[randInt(ORAL_PEOPLE.length)];
+ var sit=ORAL_SIT[randInt(ORAL_SIT.length)];
+ var code=uidCode();
+ var fp=place+'|'+person+'|'+sit+'|'+code;
+ var i;
+ for(i=0;i<12 && (seen.indexOf(fp)>=0||sessionSeen[fp]);i++){
+  place=ORAL_PLACES[randInt(ORAL_PLACES.length)];
+  person=ORAL_PEOPLE[randInt(ORAL_PEOPLE.length)];
+  sit=ORAL_SIT[randInt(ORAL_SIT.length)];
+  code=uidCode();
+  fp=place+'|'+person+'|'+sit+'|'+code;
+ }
+ seen.push(fp); sessionSeen[fp]=1;
+ if(seen.length>80) seen=seen.slice(-80);
+ var placeRe=new RegExp(place.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+ var codeRe=new RegExp(code,'i');
+ var personRe=new RegExp('\\b'+person+'\\b','i');
+ return {place:place,person:person,sit:sit,code:code,fp:fp,checks:[
+  {name:'Pasado',ok:function(t){return /\b(yesterday|this morning|last night|last week|ago|earlier)\b/i.test(t)&&/\b(went|was|were|did|had|woke|ate|bought|met|saw|took|made|left|finished|talked|worked|called|drove|wrote|paid|sent|came|got|read|put|drank)\b/i.test(t)}},
+  {name:'Presente',ok:function(t){return /\b(every day|usually|always|often|normally)\b/i.test(t)}},
+  {name:'Progresivo',ok:function(t){return /(?:\bam\b|\bis\b|\bare\b|'m|'re)\s+[a-z]+ing\b/i.test(t)}},
+  {name:'Futuro',ok:function(t){return /\bwill\s+[a-z]+\b/i.test(t)&&/\b(tomorrow|later|next week|tonight|soon)\b/i.test(t)}},
+  {name:'Posibilidad',ok:function(t){return /\b(could|might|may)\s+[a-z]+\b/i.test(t)}},
+  {name:'Have been',ok:function(t){return /\b(?:have|has|i've|we've|they've|he's|she's)\s+been\s+[a-z]+ing\b/i.test(t)}},
+  {name:'Would',ok:function(t){return /\bwould\s+[a-z]+\b/i.test(t)}},
+  {name:'Lugar',ok:function(t){return placeRe.test(t)}},
+  {name:'Persona',ok:function(t){return personRe.test(t)}},
+  {name:'Código',ok:function(t){return codeRe.test(t)}}
+ ]};
+}
+function fmtDur(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60)}
+function startOral(){
+ clearInterval(oralTick);
+ oral=buildOral();
+ oralT0=Date.now();
+ var h='<button class="back" onclick="goHome()">← Volver</button><div class="card"><div class="step">Escenario oral</div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="font-size:24px;margin:0">'+oral.sit+'</h2><div class="timer" id="oralClock">0:00</div></div>';
+ h+='<p class="sub" style="margin-top:10px">Hablá en inglés, en una sola historia. Mezclá los tiempos como en una conversación. Con 9 de 10 puntos pasa. El reloj solo muestra cuánto tardaste.</p>';
+ h+='<div class="note"><b>Incluí esto</b><br>Algo que ya pasó, con una palabra de tiempo (yesterday, this morning, ago…).<br>Una costumbre (usually, always, every day…).<br>Algo que está pasando ahora (am / is / are + ing).<br>Algo que vas a hacer (will + tomorrow, later o next week).<br>Una posibilidad (could, might o may).<br>Algo que venís haciendo (have been o has been + ing).<br>Una idea con would.<br>El lugar <b>'+oral.place+'</b>, a <b>'+oral.person+'</b> y el código <b>'+oral.code+'</b>.</div>';
+ h+='<textarea class="ta" id="oralIn" spellcheck="false" placeholder="Tu voz aparece acá. También podés escribir."></textarea><div id="micmsg" class="sub" style="margin-top:6px"></div>';
+ h+='<div class="row">'+micBtn('oralIn')+'<button class="btn" onclick="oralSend()">Enviar</button></div><div id="oralOut"></div></div>';
+ $('oral').innerHTML=h; show('oral');
+ oralTick=setInterval(function(){var el=$('oralClock'); if(el) el.textContent=fmtDur(Date.now()-oralT0);},250);
+}
+function oralSend(){
+ var a=$('oralIn').value.trim(); if(!a||!oral) return;
+ clearInterval(oralTick);
+ var elapsed=Date.now()-oralT0, hit=oral.checks.filter(function(c){return c.ok(a)}), pct=Math.round(hit.length/oral.checks.length*100), pass=pct>=90;
+ if(pass) oralPasses++;
+ saveProgress();
+ var miss=oral.checks.filter(function(c){return !c.ok(a)}).map(function(c){return c.name});
+ var h='<div class="why" style="border-left-color:'+(pass?'#16A34A':'#C2410C')+';background:'+(pass?'#F0FDF4':'#FFF9F3')+';margin-top:14px"><b>'+pct+'%</b> · '+hit.length+' de '+oral.checks.length+' · respondiste en '+fmtDur(elapsed)+(pass?' · Escenario superado.':' · Faltó: '+miss.join(', ')+'.')+'</div>';
+ h+='<div class="row"><button class="btn" onclick="startOral()">Otro escenario</button><button class="btn ghost" onclick="goHome()">Volver</button></div>';
+ $('oralOut').innerHTML=h;
+}
+async function bootPractice(){
  var q=new URLSearchParams(location.search);
+ sid=q.get('sid')||'';
  var lv=q.get('level');
  if(lv!=='principiante'&&lv!=='intermedio'){
   try{ lv=(JSON.parse(localStorage.getItem('infinity_practice')||'{}').level)||''; }catch(e){ lv=''; }
  }
  lvl = lv==='intermedio'?1:lv==='principiante'?0:-1;
  $('subT').textContent = lvl<0?'Sin asignación':lvl?'Intermedio':'Principiante';
+ await loadProgress();
  home();
 }
 /* ---- intermedio ---- */
