@@ -10,9 +10,9 @@
 :root {
   --infinity-violet: #7B4DFF;
   --infinity-orange: #FF8A00;
-  --infinity-black: #080B0F;
-  --infinity-graphite: #171C26;
-  --infinity-smoke: #E8EAF0;
+  --infinity-black: #FAFAFB;
+  --infinity-graphite: #FFFFFF;
+  --infinity-smoke: #18181B;
   --infinity-white: #FFFFFF;
 
   /* Remap legacy portal tokens → new identity (dark product UI) */
@@ -23,12 +23,12 @@
   --purple: #7B4DFF;
   --pb: rgba(123, 77, 255, 0.14);
   --pm: #9B74FF;
-  --gold: #FF8A00;
-  --gray: #12161f;
-  --border: rgba(232, 234, 240, 0.12);
-  --text: #E8EAF0;
-  --t2: #C5C9D6;
-  --t3: #8B92A8;
+  --gold: #C2410C;
+  --gray: #F4F4F5;
+  --border: #E4E4E7;
+  --text: #18181B;
+  --t2: #3F3F46;
+  --t3: #52525B;
   --r: 10px;
   --rl: 14px;
 
@@ -45,24 +45,20 @@
 
   --font-display: "Sora", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
-  --portal-surface: rgba(23, 28, 38, 0.88);
-  --portal-surface-strong: #12161f;
+  --portal-surface: #FFFFFF;
+  --portal-surface-strong: #F4F4F5;
   --portal-glow-v: rgba(123, 77, 255, 0.2);
   --portal-glow-o: rgba(255, 138, 0, 0.08);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   font-family: var(--font-body) !important;
-  background-color: var(--infinity-black) !important;
-  background-image:
-    radial-gradient(ellipse 60% 45% at 12% 0%, rgba(123, 77, 255, 0.22), transparent 55%),
-    radial-gradient(ellipse 45% 40% at 92% 8%, rgba(255, 138, 0, 0.09), transparent 50%),
-    radial-gradient(ellipse 50% 40% at 70% 100%, rgba(123, 77, 255, 0.06), transparent 55%),
-    linear-gradient(180deg, #080B0F 0%, #0C1018 50%, #080B0F 100%) !important;
+  background-color: #FAFAFB !important;
+  background-image: none !important;
   background-attachment: fixed !important;
   color: var(--text) !important;
   -webkit-font-smoothing: antialiased;
@@ -70,7 +66,7 @@ body {
 
 /* —— Topbar —— */
 .topbar {
-  background: rgba(8, 11, 15, 0.92) !important;
+  background: #fff !important;
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid rgba(123, 77, 255, 0.2);
@@ -93,7 +89,7 @@ body {
 }
 
 .tb-sub {
-  color: rgba(232, 234, 240, 0.45) !important;
+  color: #52525B !important;
 }
 
 .tb-btn {
@@ -158,9 +154,9 @@ textarea.inp,
 textarea,
 #l-user,
 #l-pass {
-  background: rgba(8, 11, 15, 0.65) !important;
-  border: 1.5px solid rgba(232, 234, 240, 0.14) !important;
-  color: var(--infinity-smoke) !important;
+  background: #fff !important;
+  border: 1.5px solid #E4E4E7 !important;
+  color: #18181B !important;
   border-radius: 12px !important;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
@@ -180,7 +176,7 @@ textarea,
 }
 
 .inp:disabled {
-  background: rgba(23, 28, 38, 0.5) !important;
+  background: #F4F4F5 !important;
   color: var(--t3) !important;
 }
 
@@ -206,9 +202,9 @@ textarea,
 }
 
 .btn-outline {
-  background: rgba(23, 28, 38, 0.7) !important;
-  color: var(--t2) !important;
-  border: 1px solid rgba(232, 234, 240, 0.16) !important;
+  background: #fff !important;
+  color: #18181B !important;
+  border: 1px solid #E4E4E7 !important;
 }
 
 .btn-outline:hover,
@@ -224,13 +220,13 @@ textarea,
 
 /* —— Side / bottom nav —— */
 .portal-nav {
-  background: rgba(8, 11, 15, 0.96) !important;
+  background: #fff !important;
   border-right: 1px solid rgba(123, 77, 255, 0.18);
   box-shadow: 8px 0 28px rgba(0, 0, 0, 0.25);
 }
 
 .portal-nav-item {
-  color: rgba(232, 234, 240, 0.5) !important;
+  color: #3F3F46 !important;
   border-radius: 12px !important;
   transition: background 160ms ease, color 160ms ease;
 }
@@ -256,7 +252,7 @@ textarea,
   .portal-nav {
     border-right: 0 !important;
     border-top: 1px solid rgba(123, 77, 255, 0.2);
-    background: rgba(8, 11, 15, 0.97) !important;
+    background: #fff !important;
   }
 }
 
@@ -270,12 +266,12 @@ textarea,
 
 .card-title {
   font-family: var(--font-display);
-  color: #F0ECFF !important;
+  color: #18181B !important;
   letter-spacing: -0.015em;
 }
 
 .portal-header {
-  background: linear-gradient(145deg, rgba(123, 77, 255, 0.35), rgba(23, 28, 38, 0.9)) !important;
+  background: #4C1D95 !important;
   border: 1px solid rgba(123, 77, 255, 0.25);
   box-shadow: 0 0 40px rgba(123, 77, 255, 0.1);
 }
@@ -354,7 +350,7 @@ textarea,
 }
 
 .pwa-install-bar {
-  background: rgba(23, 28, 38, 0.95) !important;
+  background: #fff !important;
   border-top: 1px solid rgba(123, 77, 255, 0.25);
   color: var(--text);
 }
@@ -367,13 +363,15 @@ textarea,
 
 /* —— Toast —— */
 .toast {
-  background: #0F6E56 !important;
+  background: #ECFDF5 !important;
+  color: #047857 !important;
   border: 1px solid rgba(52, 211, 153, 0.35);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
 }
 
 .toast.err {
-  background: #7f1d1d !important;
+  background: #FEF2F2 !important;
+  color: #B91C1C !important;
   border-color: rgba(248, 113, 113, 0.35);
 }
 
@@ -462,5 +460,5 @@ textarea,
 
 #student-portal .card [style*="color:#7B4DFF"],
 #student-portal .card [style*="color: #7B4DFF"] {
-  color: #C4B5FD !important;
+  color: #5B21B6 !important;
 }

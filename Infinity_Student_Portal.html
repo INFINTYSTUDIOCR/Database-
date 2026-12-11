@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
 <title>Infinity Portal del Estudiante</title>
-<meta name="theme-color" content="#080B0F">
+<meta name="theme-color" content="#FAFAFB">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -81,12 +81,12 @@
   --red:#f87171;--rb:rgba(248,113,113,0.12);--rm:#fca5a5;
   --purple:#7B4DFF;--pb:rgba(123,77,255,0.14);--pm:#9B74FF;
   --purple-light:#9B74FF;--purple-glow:rgba(123,77,255,0.12);
-  --gold:#FF8A00;--gray:#12161f;--border:rgba(232,234,240,0.12);
-  --text:#E8EAF0;--t2:#C5C9D6;--t3:#8B92A8;
+  --gold:#C2410C;--gray:#F4F4F5;--border:#E4E4E7;
+  --text:#18181B;--t2:#3F3F46;--t3:#52525B;
   --r:10px;--rl:14px;
-  --bg:#080B0F;--surface:#171C26;
+  --bg:#FAFAFB;--surface:#FFFFFF;
 }
-body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#080B0F;color:var(--text);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#FAFAFB;color:#18181B;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 html{overflow-x:hidden;-webkit-text-size-adjust:100%;}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -105,7 +105,7 @@ html{overflow-x:hidden;-webkit-text-size-adjust:100%;}
 .tb-user{font-size:12px;color:rgba(255,255,255,0.8);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 .login-wrap{max-width:420px;margin:5rem auto;padding:1.5rem;padding-left:max(1.5rem,env(safe-area-inset-left));padding-right:max(1.5rem,env(safe-area-inset-right));padding-bottom:max(1.5rem,env(safe-area-inset-bottom));}
-.login-card{background:rgba(23,28,38,0.95);border:1px solid var(--border);border-radius:var(--rl);padding:2rem;text-align:center;}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:2rem;text-align:center;}
 .login-logo{height:72px;width:72px;max-width:72px;object-fit:contain;border-radius:16px;margin-bottom:1rem;image-rendering:auto;}
 .login-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:4px;}
 .login-sub{font-size:13px;color:var(--t2);margin-bottom:1.5rem;line-height:1.6;}
@@ -114,13 +114,13 @@ html{overflow-x:hidden;-webkit-text-size-adjust:100%;}
 
 .btn{padding:12px 16px;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity 0.15s;min-height:44px;-webkit-user-select:none;user-select:none;}
 .btn-navy{background:var(--navy);color:white;}
-.btn-outline{background:rgba(255,255,255,0.04);color:var(--t2);border:1px solid var(--border);}
+.btn-outline{background:#fff;color:#3F3F46;border:1px solid #E4E4E7;}
 .btn-block{width:100%;justify-content:center;}
 .btn:hover{opacity:0.9;}
 .nav-short{display:none;}
 .btn-login.is-loading{pointer-events:none;cursor:wait;opacity:0.95;animation:loginPulse 1.1s ease-in-out infinite;}
 .btn-login.is-loading:disabled{opacity:0.95;}
-.inp:disabled{background:#12161f;color:var(--t3);}
+.inp:disabled{background:#F4F4F5;color:#52525B;}
 @keyframes loginPulse{0%,100%{box-shadow:0 0 0 0 rgba(123,77,255,0.35)}50%{box-shadow:0 0 0 8px rgba(123,77,255,0)}}
 @keyframes alicePulse{0%,100%{opacity:1}50%{opacity:0.55}}
 #alice-mic-btn.ptt-active{background:rgba(255,92,92,0.35)!important;border-color:#FF5C5C!important;color:white!important;}
@@ -620,7 +620,7 @@ html{overflow-x:hidden;-webkit-text-size-adjust:100%;}
 /* Recursos — Typing / Arcade (solo paleta Infinity) */
 .inf-skill{
   border-radius:18px;padding:16px;margin-bottom:14px;
-  background:linear-gradient(165deg,rgba(123,77,255,0.16) 0%,#080B0F 55%,#12161f 100%);
+  background:linear-gradient(165deg,#F5F0FF 0%,#FFFFFF 70%);
   border:1px solid rgba(123,77,255,.18);
   box-shadow:0 10px 28px rgba(123,77,255,.08);
 }
@@ -835,9 +835,8 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
 #survey-modal,#kb-modal{padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))!important;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;}
 #survey-modal > div,#kb-modal > div{max-height:min(90dvh,920px);overflow:auto;-webkit-overflow-scrolling:touch;}
 </style>
-<link rel="stylesheet" href="css/student-portal-v2.css?v=20260929apps1">
+<link rel="stylesheet" href="css/student-portal-v2.css?v=20261211light">
 <link rel="stylesheet" href="css/infinity-brand-system.css?v=20260929contrast1">
-<link rel="stylesheet" href="css/infinity-apps-dark.css?v=20260929apps1">
 </head>
 <body class="portal-v2">
 
@@ -873,9 +872,9 @@ body.inf-arcade-fs-lock,body.inf-arcade-lobby-lock{overflow:hidden;}
   </div>
 </div>
 
-<div class="modal-bg" id="portal-terms-gate" style="display:none;position:fixed;inset:0;background:rgba(8,11,15,0.88);z-index:99999;align-items:center;justify-content:center;padding:1rem;">
-  <div style="background:var(--portal-surface-strong,#12161f);border-radius:16px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:1.25rem;border:1px solid rgba(123,77,255,0.25);">
-    <div style="font-size:18px;font-weight:800;color:var(--nd,#C4B5FD);margin-bottom:10px;font-family:Sora,system-ui,sans-serif;"><i class="ti ti-news"></i> Bienvenido a Infinity</div>
+<div class="modal-bg" id="portal-terms-gate" style="display:none;position:fixed;inset:0;background:rgba(24,24,27,0.45);z-index:99999;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;padding:1.25rem;border:1px solid #E4E4E7;">
+    <div style="font-size:18px;font-weight:800;color:#5B21B6;margin-bottom:10px;font-family:Sora,system-ui,sans-serif;"><i class="ti ti-news"></i> Bienvenido a Infinity</div>
     <div id="portal-terms-body" style="overflow-y:auto;flex:1;font-size:13px;line-height:1.65;color:var(--t2);"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-shrink:0;">
       <button class="btn btn-outline" onclick="respondPortalTerms(false)">I do not agree</button>
@@ -1637,10 +1636,10 @@ function showPortal(s){
     +'<div class="tab-pane" id="tp-claire"><div id="claire-root"></div></div>'
     +'<div class="tab-pane" id="tp-practica"><iframe id="practice-frame" title="Práctica" style="width:100%;min-height:calc(100vh - 96px);border:0;border-radius:12px;background:#F8F8FB;"></iframe></div>'
     +'<div class="tab-pane" id="tp-nexora"><div id="nexora-root">'
-    +'<div style="background:linear-gradient(135deg,#0a0a0f,#1a1a28);border-radius:12px;padding:1.5rem;color:white;border:1px solid rgba(245,166,35,0.2);">'
-    +'<div style="font-size:10px;letter-spacing:0.2em;color:#F5A623;margin-bottom:4px;font-weight:800;">STUDIO INFINITY CR</div>'
-    +'<div style="font-size:28px;font-weight:900;color:#C084FC;letter-spacing:0.05em;">NEXORA</div>'
-    +'<div style="font-size:12px;color:rgba(255,255,255,0.88);margin-bottom:1rem;">Operational English Simulation Lab</div>'
+    +'<div style="background:#F5F0FF;border-radius:12px;padding:1.5rem;color:#18181B;border:1px solid #DDD0FF;">'
+    +'<div style="font-size:10px;letter-spacing:0.2em;color:#C2410C;margin-bottom:4px;font-weight:800;">STUDIO INFINITY CR</div>'
+    +'<div style="font-size:28px;font-weight:900;color:#5B21B6;letter-spacing:0.05em;">NEXORA</div>'
+    +'<div style="font-size:12px;color:#3F3F46;margin-bottom:1rem;">Operational English Simulation Lab</div>'
     +'</div>'
     +'<div id="nexora-scenario-display" style="margin-top:1rem;"></div>'
     +'</div></div>'
@@ -3302,22 +3301,22 @@ function arcadeModernFinishFallback(containerId){
   var menuAction = (containerId === 'inf-arcade-fs-body')
     ? 'closeInfinityArcadeFullscreen()'
     : "openInfinityCasinoFloor()";
-  c.innerHTML = '<div style="max-width:520px;margin:0 auto;border-radius:22px;overflow:hidden;border:2px solid rgba(245,166,35,.4);background:#0B0618;color:#F8F5FF;font-family:system-ui,sans-serif">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(123,77,255,.5);border-bottom:1px solid rgba(245,166,35,.3)">'
-    + '<strong style="color:#F5A623;letter-spacing:.06em">'+(arcadeEsc(st.modeTitle)||'MISSION')+'</strong>'
-    + '<button type="button" onclick="'+menuAction+'" style="border:1px solid #F5A623;background:#1a0a3a;color:#F5A623;border-radius:10px;padding:7px 10px;font-weight:800;cursor:pointer">HUB</button></div>'
-    + '<div style="padding:22px 16px;text-align:center;background:linear-gradient(180deg,#5A2FE0,#7B4DFF 55%,#0B0618)">'
+  c.innerHTML = '<div style="max-width:520px;margin:0 auto;border-radius:22px;overflow:hidden;border:2px solid #DDD0FF;background:#F8F5FF;color:#18181B;font-family:system-ui,sans-serif">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#EDE9FE;border-bottom:1px solid #DDD0FF">'
+    + '<strong style="color:#5B21B6;letter-spacing:.06em">'+(arcadeEsc(st.modeTitle)||'MISSION')+'</strong>'
+    + '<button type="button" onclick="'+menuAction+'" style="border:1px solid #DDD0FF;background:#fff;color:#5B21B6;border-radius:10px;padding:7px 10px;font-weight:800;cursor:pointer">HUB</button></div>'
+    + '<div style="padding:22px 16px;text-align:center;background:#F5F0FF">'
     + '<div style="font-size:28px;font-weight:900;color:#F5A623;margin-bottom:8px">MISSION CLEAR</div>'
     + '<div style="font-weight:800;margin-bottom:10px">'+correct+'/'+total+' · '+score+'%</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px">'
-    + '<span style="padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:11px;font-weight:800">BEST '+(st.bestStreak||0)+'</span>'
-    + '<span style="padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:11px;font-weight:800">+'+(reward.xpGain||0)+' XP</span>'
-    + '<span style="padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.35);font-size:11px;font-weight:800">+'+(reward.coinGain||0)+' COINS</span>'
+    + '<span style="padding:6px 10px;border-radius:999px;background:#fff;color:#18181B;font-size:11px;font-weight:800">BEST '+(st.bestStreak||0)+'</span>'
+    + '<span style="padding:6px 10px;border-radius:999px;background:#fff;color:#18181B;font-size:11px;font-weight:800">+'+(reward.xpGain||0)+' XP</span>'
+    + '<span style="padding:6px 10px;border-radius:999px;background:#fff;color:#18181B;font-size:11px;font-weight:800">+'+(reward.coinGain||0)+' COINS</span>'
     + '</div>'
     + '<div style="font-size:12px;opacity:.85;margin-bottom:14px">LINK · IDEA · LINK</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'
     + '<button type="button" onclick="startArcadeMode(\''+st.mode+'\',\''+containerId+'\')" style="padding:10px 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#FFD700,#F5A623);color:#1a1200;font-weight:900;cursor:pointer">RETRY</button>'
-    + '<button type="button" onclick="'+menuAction+'" style="padding:10px 16px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;cursor:pointer">HUB</button>'
+    + '<button type="button" onclick="'+menuAction+'" style="padding:10px 16px;border:1px solid #DDD0FF;border-radius:12px;background:#fff;color:#5B21B6;font-weight:900;cursor:pointer">HUB</button>'
     + '</div></div></div>';
   try { saveArcadeResult(st, score); } catch(e) {}
 }
@@ -3325,14 +3324,14 @@ function arcadeModernShellFallback(st, q, body){
   var menuAction = (st.containerId === 'inf-arcade-fs-body')
     ? 'closeInfinityArcadeFullscreen()'
     : "openInfinityCasinoFloor()";
-  return '<div style="max-width:520px;margin:0 auto;border-radius:22px;overflow:hidden;border:2px solid rgba(245,166,35,.35);background:#0B0618;color:#F8F5FF;font-family:system-ui,sans-serif">'
-    + '<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:rgba(123,77,255,.45);border-bottom:1px solid rgba(245,166,35,.25)">'
-    + '<strong style="color:#F5A623">'+(arcadeEsc(st.modeTitle)||'GAME')+'</strong>'
-    + '<button type="button" onclick="'+menuAction+'" style="border:1px solid #F5A623;background:#1a0a3a;color:#F5A623;border-radius:10px;padding:7px 10px;font-weight:800;cursor:pointer">HUB</button></div>'
-    + '<div style="position:relative;padding:14px;background:linear-gradient(180deg,#5A2FE0,#7B4DFF 60%,#0B0618)">'
+  return '<div style="max-width:520px;margin:0 auto;border-radius:22px;overflow:hidden;border:2px solid #DDD0FF;background:#F8F5FF;color:#18181B;font-family:system-ui,sans-serif">'
+    + '<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:#EDE9FE;border-bottom:1px solid #DDD0FF">'
+    + '<strong style="color:#5B21B6">'+(arcadeEsc(st.modeTitle)||'GAME')+'</strong>'
+    + '<button type="button" onclick="'+menuAction+'" style="border:1px solid #DDD0FF;background:#fff;color:#5B21B6;border-radius:10px;padding:7px 10px;font-weight:800;cursor:pointer">HUB</button></div>'
+    + '<div style="position:relative;padding:14px;background:#F5F0FF">'
     + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
-    + '<span style="font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(11,6,24,.65)">'+(st.idx+1)+'/'+(st.quiz&&st.quiz.length||1)+'</span>'
-    + '<span style="font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(11,6,24,.65)">STREAK '+st.streak+'</span></div>'
+    + '<span style="font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:#fff;color:#18181B">'+(st.idx+1)+'/'+(st.quiz&&st.quiz.length||1)+'</span>'
+    + '<span style="font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:#fff;color:#18181B">STREAK '+st.streak+'</span></div>'
     + body
     + '<div id="'+st.containerId+'-result"></div></div></div>';
 }
@@ -3527,7 +3526,7 @@ function ensureArcadePressureStyles(){
     + '.arcade-hh-dpad:after{left:0;top:15px;width:46px;height:14px;border-radius:3px;}'
     + '.arcade-hh-ab{display:flex;gap:10px;align-items:center;}'
     + '.arcade-hh-ab i{width:28px;height:28px;border-radius:50%;background:#6b7280;border:2px solid #4b5563;box-shadow:inset 1px 1px 0 #9ca3af,2px 2px 0 #4b5563;display:block;}'
-    + '.arcade-pressure{position:relative;margin:0 0 12px;border-radius:6px;padding:12px 12px 14px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 40%,#831843 100%);border:3px solid #22d3ee;box-shadow:4px 4px 0 #000,0 0 16px rgba(34,211,238,.35);animation:arcadeAlertFlash 2.4s ease-in-out infinite,arcadeGlitch 4.5s steps(1) infinite;}'
+    + '.arcade-pressure{position:relative;margin:0 0 12px;border-radius:6px;padding:12px 12px 14px;overflow:hidden;background:#F5F0FF;color:#18181B;border:3px solid #7C3AED;box-shadow:4px 4px 0 #18181B;animation:arcadeAlertFlash 2.4s ease-in-out infinite;}'
     + '.arcade-pressure:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(34,211,238,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(244,114,182,.12) 1px,transparent 1px);background-size:10px 10px;animation:arcadeGridDrift 4s linear infinite;opacity:.7}'
     + '.arcade-pressure:after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:arcadeScanSweep 1.6s ease-in-out infinite}'
     + '.arcade-pressure-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.45);overflow:hidden;z-index:2}'
@@ -3579,8 +3578,8 @@ function ensureArcadePressureStyles(){
     + '.arcade-q-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24,#f472b6);transform-origin:left center}'
     + '.arcade-q-timer i.is-run{animation-name:arcadeTimerDrain;animation-timing-function:linear;animation-fill-mode:forwards}'
     + '.arcade-hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}'
-    + '.arcade-hud span{font-family:"Press Start 2P",monospace;font-size:7px;padding:8px 10px;border-radius:999px;background:#111;color:#fde68a;border:2px solid #fbbf24;box-shadow:2px 2px 0 #000;animation:arcadeHudPulse 2.4s ease-in-out infinite}'
-    + '.arcade-prize-card{margin:12px 0;padding:14px;border:3px solid #fbbf24;border-radius:8px;background:linear-gradient(160deg,#1e1b4b,#0f172a);box-shadow:4px 4px 0 #000;animation:arcadePrizeBurst .45s ease}'
+    + '.arcade-hud span{font-family:"Press Start 2P",monospace;font-size:7px;padding:8px 10px;border-radius:999px;background:#FFF8E8;color:#9A3412;border:2px solid #F59E0B;box-shadow:2px 2px 0 #18181B;animation:arcadeHudPulse 2.4s ease-in-out infinite}'
+    + '.arcade-prize-card{margin:12px 0;padding:14px;border:3px solid #F59E0B;border-radius:8px;background:#FFF8E8;color:#18181B;box-shadow:4px 4px 0 #18181B;animation:arcadePrizeBurst .45s ease}'
     + '.arcade-prize-card .prize-title{font-family:"Press Start 2P",monospace;font-size:9px;color:#fbbf24;margin-bottom:8px;line-height:1.5}'
     + '.arcade-prize-card .prize-sub{font-family:ui-monospace,monospace;font-size:12px;color:#e2e8f0;line-height:1.45}'
     + '.arcade-diff{font-size:10px;font-weight:900;letter-spacing:.04em;opacity:.9;margin-top:6px}'
@@ -4064,12 +4063,12 @@ function renderArcadeMenuHtml(containerId){
   return arcadeHudHtml(s)
     + '<div class="ib ib-navy" style="margin-bottom:10px;"><strong>Performance Hub</strong> — solo Rapid Drill y Knight\'s Quest.</div>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">'
-    + '<button type="button" onclick="launchInfinityCasinoGame(\'knight\')" style="text-align:left;border:1px solid rgba(232,197,71,0.35);background:linear-gradient(135deg,#1a1208,#0B0618);border-radius:16px;padding:14px;cursor:pointer;color:#fff;">'
-    + '<div style="font-weight:900;color:#E8C547;margin-bottom:6px;">Knight\'s Quest</div>'
-    + '<div style="font-size:12px;opacity:.8;line-height:1.45;">Caballero teutónico · linkers bajo fuego</div></button>'
-    + '<button type="button" onclick="infinityArcadePickRapid()" style="text-align:left;border:1px solid rgba(251,113,133,0.35);background:linear-gradient(135deg,#1a0a12,#0B0618);border-radius:16px;padding:14px;cursor:pointer;color:#fff;">'
-    + '<div style="font-weight:900;color:#FDA4AF;margin-bottom:6px;">Rapid Drill</div>'
-    + '<div style="font-size:12px;opacity:.8;line-height:1.45;">Foundations · Piso</div></button>'
+    + '<button type="button" onclick="launchInfinityCasinoGame(\'knight\')" style="text-align:left;border:1px solid #FDE68A;background:#FFF8E8;border-radius:16px;padding:14px;cursor:pointer;color:#18181B;">'
+    + '<div style="font-weight:900;color:#9A3412;margin-bottom:6px;">Knight\'s Quest</div>'
+    + '<div style="font-size:12px;color:#3F3F46;line-height:1.45;">Caballero teutónico · linkers bajo fuego</div></button>'
+    + '<button type="button" onclick="infinityArcadePickRapid()" style="text-align:left;border:1px solid #FECDD3;background:#FFF1F2;border-radius:16px;padding:14px;cursor:pointer;color:#18181B;">'
+    + '<div style="font-weight:900;color:#9F1239;margin-bottom:6px;">Rapid Drill</div>'
+    + '<div style="font-size:12px;color:#3F3F46;line-height:1.45;">Foundations · Piso</div></button>'
     + '</div>';
 }
 
@@ -4496,7 +4495,7 @@ function claireEscapeHtml(s){
 
 function claireTheme(){
   return {
-    cardBg: 'linear-gradient(160deg,#0B1437,#1a0533,#2d1060)',
+    cardBg: '#fff',
     cardShadow: '0 8px 32px rgba(123,77,255,0.35)',
     cardBorder: 'rgba(192,132,252,0.2)',
     studioLabel: '#F5A623',
@@ -5304,9 +5303,9 @@ function aliceApplyCompanionAmbient(){
   var amb = ALICE_COMPANION_AMBIENTS[mood] || ALICE_COMPANION_AMBIENTS.default;
   var card = document.getElementById('alice-companion-card');
   if(!card) return;
-  card.style.background = amb.cardBg;
-  card.style.boxShadow = amb.cardShadow;
-  card.style.borderColor = amb.cardBorder;
+  card.style.background = '#fff';
+  card.style.boxShadow = '0 8px 28px rgba(124,58,237,0.08)';
+  card.style.borderColor = '#E4E4E7';
   card.setAttribute('data-ambient', mood);
 }
 
@@ -5315,7 +5314,7 @@ function aliceTheme(){
     var mood = (_aliceState.sessionActive ? (_aliceState.ambientMood || aliceResolveAmbientMood()) : 'default');
     var amb = ALICE_COMPANION_AMBIENTS[mood] || ALICE_COMPANION_AMBIENTS.default;
     return {
-      cardBg: amb.cardBg,
+      cardBg: '#fff',
       cardShadow: amb.cardShadow,
       cardBorder: amb.cardBorder,
       studioLabel: '#FFD700',
@@ -5333,7 +5332,7 @@ function aliceTheme(){
     };
   }
   return {
-    cardBg: 'linear-gradient(160deg,#0B1437,#1a0533,#2d1060)',
+    cardBg: '#fff',
     cardShadow: '0 8px 32px rgba(123,77,255,0.35)',
     cardBorder: 'rgba(192,132,252,0.2)',
     studioLabel: '#F5A623',
@@ -7091,16 +7090,16 @@ function renderNexoraTab(s, force){
     _nxState.profile = null;
   }
   if(!studentNexoraOn(s)){
-    root.innerHTML = '<div style="background:#0f172a;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:1.25rem;margin-top:1rem;text-align:center;">'
-      +'<div style="font-size:13px;color:#FFFFFF;line-height:1.7;">Nexora no está activo. Pedí a tu trainer.</div></div>';
+    root.innerHTML = '<div style="background:#F4F4F5;border:1px solid #E4E4E7;border-radius:14px;padding:1.25rem;margin-top:1rem;text-align:center;">'
+      +'<div style="font-size:13px;color:#18181B;line-height:1.7;">Nexora no está activo. Pedí a tu trainer.</div></div>';
     return;
   }
   fetch(INFINITY_API+'/').catch(function(){});
   nexoraWarmApi();
-  root.innerHTML = '<div style="background:linear-gradient(135deg,#0a0a0f,#1a1a28);border:1px solid rgba(245,166,35,0.25);border-radius:14px;padding:1.25rem;margin-top:1rem;">'
-    +'<div style="font-size:11px;font-weight:700;color:#F5A623;letter-spacing:0.1em;margin-bottom:6px;">NEXORA · OPERATIONAL LAB</div>'
-    +'<div style="font-size:18px;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Operational Simulation Lab</div>'
-    +'<p style="font-size:13px;color:rgba(255,255,255,0.88);line-height:1.7;margin-bottom:1.25rem;">Interfaz original: buscá el teléfono en el CRM, tomá la llamada y resolvé en inglés. No abre Infinity Holdings.</p>'
+  root.innerHTML = '<div style="background:#F5F0FF;border:1px solid #DDD0FF;border-radius:14px;padding:1.25rem;margin-top:1rem;">'
+    +'<div style="font-size:11px;font-weight:700;color:#C2410C;letter-spacing:0.1em;margin-bottom:6px;">NEXORA · OPERATIONAL LAB</div>'
+    +'<div style="font-size:18px;font-weight:800;color:#18181B;margin-bottom:4px;">Operational Simulation Lab</div>'
+    +'<p style="font-size:13px;color:#3F3F46;line-height:1.7;margin-bottom:1.25rem;">Interfaz original: buscá el teléfono en el CRM, tomá la llamada y resolvé en inglés. No abre Infinity Holdings.</p>'
     +'<button onclick="openNexoraLegacy()" style="width:100%;background:#FFFFFF;border:none;color:#F5A623;padding:14px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,0.12);"><i class="ti ti-phone-incoming"></i>Abrir Nexora</button>'
     +'</div>';
   root.setAttribute('data-nx-init', '1');
@@ -7143,7 +7142,7 @@ function nexoraShowCRM(restoring){
     +'<div><div style="font-size:10px;font-weight:700;color:#94A3B8;text-transform:uppercase;">DOB</div><div style="font-weight:600;">'+p.dob+'</div></div>'
     +'<div><div style="font-size:10px;font-weight:700;color:#94A3B8;text-transform:uppercase;">Address</div><div style="font-weight:600;">'+p.address+'</div></div>'
     +'</div>'
-    +'<div style="background:#171C26;border-radius:10px;padding:10px;margin-bottom:12px;">'
+    +'<div style="background:#F4F4F5;border-radius:10px;padding:10px;margin-bottom:12px;">'
     +'<div style="font-size:10px;font-weight:700;color:#94A3B8;text-transform:uppercase;margin-bottom:4px;">Identity Verification — Last 4 SSN</div>'
     +'<div style="font-size:18px;font-weight:900;color:#7B4DFF;letter-spacing:0.15em;" id="nx-ssn-display" onclick="this.textContent=this.textContent===\'XXXX\'?\''+p.ssn4+'\':\'XXXX\'" style="cursor:pointer;">XXXX</div>'
     +'</div>'
@@ -7566,8 +7565,8 @@ function nexoraRenderQA(ev, isTransfer, talkTime){
 
   // Client satisfaction
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;">'
-    +'<div style="background:#171C26;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:900;color:#7B4DFF;">'+(ev.client_satisfaction||0).toFixed(1)+'<span style="font-size:12px;opacity:0.5">/10</span></div><div style="font-size:11px;color:#94A3B8;">Client Satisfaction</div></div>'
-    +'<div style="background:#171C26;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:900;color:#7B4DFF;">+'+( ev.practice_minutes||Math.ceil(talkTime/60))+'min</div><div style="font-size:11px;color:#94A3B8;">Practice Added</div></div>'
+    +'<div style="background:#F4F4F5;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:900;color:#7B4DFF;">'+(ev.client_satisfaction||0).toFixed(1)+'<span style="font-size:12px;opacity:0.5">/10</span></div><div style="font-size:11px;color:#94A3B8;">Client Satisfaction</div></div>'
+    +'<div style="background:#F4F4F5;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:900;color:#7B4DFF;">+'+( ev.practice_minutes||Math.ceil(talkTime/60))+'min</div><div style="font-size:11px;color:#94A3B8;">Practice Added</div></div>'
     +'</div>';
 
   // Wins
@@ -7579,7 +7578,7 @@ function nexoraRenderQA(ev, isTransfer, talkTime){
   }
 
   // Connectors
-  html += '<div style="background:#171C26;border-radius:10px;padding:12px;margin-bottom:10px;">'
+  html += '<div style="background:#F4F4F5;border-radius:10px;padding:12px;margin-bottom:10px;">'
     +'<div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;margin-bottom:8px;">Connectors</div>'
     +'<div style="margin-bottom:6px;font-size:12px;color:#475569;font-weight:600;">Used: '+(ev.connectors_used&&ev.connectors_used.length?ev.connectors_used.map(function(c){ return '<span style="background:rgba(123,77,255,0.16);color:#7B4DFF;padding:1px 8px;border-radius:20px;font-size:11px;margin:2px;display:inline-block;">'+c+'</span>'; }).join(''):'<span style="color:#94A3B8;">none detected</span>')+'</div>'
     +'<div style="font-size:12px;color:#475569;font-weight:600;">Should use: '+(ev.connectors_missed&&ev.connectors_missed.length?ev.connectors_missed.map(function(c){ return '<span style="background:#FEF2F2;color:#EF4444;padding:1px 8px;border-radius:20px;font-size:11px;margin:2px;display:inline-block;">'+c+'</span>'; }).join(''):'<span style="color:#16A34A;">good coverage!</span>')+'</div>'
@@ -10073,6 +10072,6 @@ if(document.readyState === 'loading'){
 <script src="js/infinity-casino-floor.js?v=20260814slower1"></script>
 <script src="js/infinity-modern-games.js?v=20260814refresh"></script>
 <script src="js/infinity-tense-drop.js?v=20260814refresh"></script>
-<link rel="stylesheet" href="css/infinity-portal-skin.css?v=20261211contrast">
+<link rel="stylesheet" href="css/infinity-portal-skin.css?v=20261211light">
 </body>
 </html>

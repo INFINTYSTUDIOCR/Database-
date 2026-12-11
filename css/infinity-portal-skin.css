@@ -14,7 +14,7 @@
 #alice-control-dock button{border-radius:12px}
 @media(max-width:560px){.ax-modes.two{grid-template-columns:1fr}}
 /* ===== INFINITY SKIN (light, stylish) ===== */
-:root{--navy:#7C3AED;--nl:#F5F0FF;--nm:#7C3AED;--nd:#5B21B6;--purple:#7C3AED;--pb:#F5F0FF;--pm:#7C3AED;--gold:#C2410C;--gray:#F4F4F5 !important;--border:#E4E4E7 !important;--text:#18181B !important;--t2:#3F3F46 !important;--t3:#52525B !important;--ig:linear-gradient(120deg,#7C3AED,#D946EF 55%,#F97316);--r:12px;--rl:18px}
+:root{--navy:#7C3AED;--nl:#F5F0FF;--nm:#7C3AED;--nd:#5B21B6;--purple:#7C3AED;--pb:#F5F0FF;--pm:#7C3AED;--gold:#C2410C !important;--gray:#F4F4F5 !important;--border:#E4E4E7 !important;--text:#18181B !important;--t2:#3F3F46 !important;--t3:#52525B !important;--bg:#FAFAFB !important;--surface:#fff !important;--infinity-black:#FAFAFB !important;--infinity-graphite:#fff !important;--infinity-smoke:#18181B !important;--portal-surface:#fff !important;--portal-surface-strong:#F4F4F5 !important;--ig:linear-gradient(120deg,#7C3AED,#D946EF 55%,#F97316);--r:12px;--rl:18px}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAFAFB}
 /* top bar */
 .topbar{background:#fff!important;border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(124,58,237,.06);position:relative}
@@ -32,7 +32,7 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;ba
 #nav-alice.companion-nav,#nav-alice.companion-nav i{color:inherit!important}
 #nav-alice.companion-nav.active{background:var(--ig)!important;color:#fff!important}
 /* header hero */
-.portal-header{background:var(--ig)!important;border-radius:22px!important;box-shadow:0 14px 34px rgba(217,70,239,.28)}
+.portal-header{background:#4C1D95!important;border-radius:22px!important;box-shadow:0 14px 34px rgba(76,29,149,.22)}
 .portal-name{color:#fff!important}.portal-code{color:rgba(255,255,255,.75)!important}
 /* cards, buttons, inputs */
 .card{border:1px solid var(--border)!important;border-radius:20px!important;box-shadow:0 2px 14px rgba(24,24,27,.04)}
@@ -246,3 +246,5 @@ body{background:#FAFAFB!important;background-image:none!important;color:#18181B!
 .inp::placeholder,#l-user::placeholder,#l-pass::placeholder{color:#A1A1AA!important}
 .btn-outline,.btn-ghost{background:#fff!important;color:#18181B!important;border:1px solid #E4E4E7!important}
 #login-screen{background:radial-gradient(900px 400px at 50% -10%,rgba(217,70,239,.14),transparent),#fff!important}
+.card-title{color:#18181B!important}
+[style*="background:#171C26"],[style*="background:#12161f"],[style*="background:#0f172a"],[style*="background:#0B0618"],[style*="background:#111"],[style*="#0a0a0f"],[style*="#1a1a28"],[style*="#1a1208"],[style*="#1a0a12"],[style*="#0B0618"],[style*="#0B1F2A"],[style*="#1a0a3a"]{background:#fff!important;color:#18181B!important;border-color:#E4E4E7!important}

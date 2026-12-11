@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Infinity Nexus Engine</title>
-<meta name="theme-color" content="#080B0F">
+<meta name="theme-color" content="#FAFAFB">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,12 +44,12 @@
   --red:#f87171;--rb:rgba(248,113,113,0.12);--rm:#fca5a5;
   --purple:#7B4DFF;--pb:rgba(123,77,255,0.14);--pm:#9B74FF;
   --purple-light:#9B74FF;--purple-glow:rgba(123,77,255,0.12);
-  --gold:#FF8A00;--gray:#12161f;--border:rgba(232,234,240,0.12);
-  --text:#E8EAF0;--t2:#C5C9D6;--t3:#8B92A8;
+  --gold:#C2410C;--gray:#F4F4F5;--border:#E4E4E7;
+  --text:#18181B;--t2:#3F3F46;--t3:#52525B;
   --r:10px;--rl:14px;
-  --bg:#080B0F;--surface:#171C26;
+  --bg:#FAFAFB;--surface:#FFFFFF;
 }
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body{font-family:'Inter',system-ui,sans-serif;background:#FAFAFB;color:#18181B;min-height:100vh;}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .fade{animation:fadeIn 0.2s ease;}
@@ -74,12 +74,12 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .login-title{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:4px;}
 .login-sub{font-size:13px;color:var(--t2);margin-bottom:1.5rem;line-height:1.6;}
 .login-tabs{display:flex;border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem;}
-.ltab{flex:1;padding:10px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;border:none;background:rgba(8,11,15,0.65);font-family:inherit;transition:all 0.15s;}
+.ltab{flex:1;padding:10px;font-size:13px;font-weight:600;color:#3F3F46;cursor:pointer;border:none;background:#F4F4F5;font-family:inherit;transition:all 0.15s;}
 .ltab.active{background:var(--navy);color:white;}
 .login-track-es{display:none;text-align:left;margin-top:0.25rem;}
 .login-track-es.show{display:block;}
 .login-es-card{border:1.5px solid #2F5D75;border-radius:var(--rl);padding:1rem;background:linear-gradient(135deg,#F4F7F9,#E8F1F5);margin-bottom:0.75rem;}
-.login-es-card img{height:48px;width:48px;border-radius:12px;object-fit:contain;background:#111;margin-bottom:0.5rem;}
+.login-es-card img{height:48px;width:48px;border-radius:12px;object-fit:contain;background:transparent;margin-bottom:0.5rem;}
 .login-es-card h3{font-size:15px;font-weight:800;color:#1B3A4B;margin-bottom:4px;}
 .login-es-card p{font-size:12px;color:#5A6F7C;line-height:1.5;margin-bottom:0.75rem;}
 .btn-metal{background:#2F5D75;color:white;}
@@ -249,7 +249,6 @@ textarea.inp{resize:vertical;min-height:80px;}
 .pill{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;}
 </style>
 <link rel="stylesheet" href="css/infinity-brand-system.css?v=20260929contrast1">
-<link rel="stylesheet" href="css/infinity-apps-dark.css?v=20260929apps1">
 </head>
 <body>
 
@@ -6481,7 +6480,7 @@ async function superBrainRefresh(){
     if(pending){
       var items = data.pendingLessons || [];
       pending.innerHTML = items.length ? items.map(function(p){
-        var src = p.source === 'tiktok' ? '<span style="font-size:10px;background:#111;color:#fff;padding:2px 6px;border-radius:4px;margin-left:6px;">TikTok</span>' : '';
+        var src = p.source === 'tiktok' ? '<span style="font-size:10px;background:#F4F4F5;color:#18181B;padding:2px 6px;border-radius:4px;margin-left:6px;">TikTok</span>' : '';
         var link = (p.meta && p.meta.shareUrl) ? '<a href="'+p.meta.shareUrl+'" target="_blank" rel="noopener" style="font-size:10px;color:var(--nm);">Ver video</a>' : '';
         return '<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>'+(p.title||'—')+'</strong>'+src+' '+link+'<div style="margin:4px 0;color:var(--t3);">'+(p.preview||'')+'</div>'
           +'<button class="btn btn-navy btn-sm" onclick="superBrainPublishPending(\''+p.id+'\')"><i class="ti ti-broadcast"></i>Publicar a tutores</button> '
@@ -7335,7 +7334,7 @@ function renderOpsWaFaqEditor(note){
   el.innerHTML = '<div style="font-size:11px;margin-bottom:8px;color:var(--t3);">'+(note||('Entradas: '+entries.length))+'</div>'
     +'<div style="max-height:360px;overflow:auto;">'
     + entries.map(function(e, i){
-        return '<div class="ops-wa-faq-row" data-i="'+i+'" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:#171C26;">'
+        return '<div class="ops-wa-faq-row" data-i="'+i+'" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:#F4F4F5;">'
           +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
           +'<label style="font-size:11px;font-weight:700;">ID<br><input class="form-input owf-id" value="'+escOwAttr(e.id)+'" style="font-size:12px;padding:6px;"></label>'
           +'<label style="font-size:11px;font-weight:700;">Categoría<br><input class="form-input owf-cat" value="'+escOwAttr(e.category||'ops')+'" style="font-size:12px;padding:6px;"></label>'
@@ -7689,9 +7688,9 @@ function renderProgressBlock(s, id){
   var areaAverages = resolveAreaAverages(last);
 
   if(!last){
-    return '<div style="background:linear-gradient(135deg,#0B1F2A,#13343F);border-radius:16px;padding:1.25rem;margin-bottom:1rem;color:white;">'
-      +'<div style="font-size:11px;letter-spacing:0.15em;color:rgba(255,255,255,0.5);font-weight:700;margin-bottom:8px;">NEXUS PROGRESS</div>'
-      +'<div style="font-size:13px;color:rgba(255,255,255,0.8);">Sin evaluaciones del Weekly KPI Tracker todavía. Hacé la primera evaluación para ver el perfil de progreso.</div>'
+    return '<div style="background:#F5F0FF;border:1px solid #DDD0FF;border-radius:16px;padding:1.25rem;margin-bottom:1rem;color:#18181B;">'
+      +'<div style="font-size:11px;letter-spacing:0.15em;color:#5B21B6;font-weight:700;margin-bottom:8px;">NEXUS PROGRESS</div>'
+      +'<div style="font-size:13px;color:#3F3F46;">Sin evaluaciones del Weekly KPI Tracker todavía. Hacé la primera evaluación para ver el perfil de progreso.</div>'
       +'</div>';
   }
 
@@ -7707,14 +7706,14 @@ function renderProgressBlock(s, id){
   });
   while(tips.length<3){ tips.push('Seguir reforzando el framework Idea+Linker+Idea+Linker en cada sesión.'); }
 
-  return '<div style="background:linear-gradient(135deg,#0B1F2A,#13343F);border-radius:16px;padding:1.25rem;margin-bottom:1rem;color:white;box-shadow:0 8px 24px rgba(0,0,0,0.25);">'
+  return '<div style="background:#F5F0FF;border:1px solid #DDD0FF;border-radius:16px;padding:1.25rem;margin-bottom:1rem;color:#18181B;">'
     +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">'
-    +'<div><div style="font-size:11px;letter-spacing:0.15em;color:rgba(255,255,255,0.5);font-weight:700;">NEXUS PROGRESS</div>'
-    +'<div style="font-size:20px;font-weight:800;">'+((s.info&&s.info.name)||'—')+'</div>'
-    +'<div style="font-size:11px;color:rgba(255,255,255,0.5);">Última evaluación: '+fmtDate(last.date)+'</div></div>'
+    +'<div><div style="font-size:11px;letter-spacing:0.15em;color:#5B21B6;font-weight:700;">NEXUS PROGRESS</div>'
+    +'<div style="font-size:20px;font-weight:800;color:#18181B;">'+((s.info&&s.info.name)||'—')+'</div>'
+    +'<div style="font-size:11px;color:#52525B;">Última evaluación: '+fmtDate(last.date)+'</div></div>'
     +'<div style="text-align:right;">'
-    +'<div style="font-size:34px;font-weight:900;line-height:1;color:#F5A623;">'+last.overall+'</div>'
-    +'<div style="font-size:10px;color:rgba(255,255,255,0.5);">/100'+(delta!=null?(' <span style="color:'+(delta>=0?'#3DDC97':'#FF5C5C')+';font-weight:700;">'+(delta>=0?'▲+':'▼')+delta+'</span>'):'')+'</div>'
+    +'<div style="font-size:34px;font-weight:900;line-height:1;color:#C2410C;">'+last.overall+'</div>'
+    +'<div style="font-size:10px;color:#52525B;">/100'+(delta!=null?(' <span style="color:'+(delta>=0?'#15803D':'#B91C1C')+';font-weight:700;">'+(delta>=0?'▲+':'▼')+delta+'</span>'):'')+'</div>'
     +'</div></div>'
 
     +'<div style="display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);gap:1rem;align-items:stretch;margin-bottom:1rem;" data-live-charts="canvas-v2">'
@@ -7723,15 +7722,15 @@ function renderProgressBlock(s, id){
     +'</div>'
 
     +'<div style="margin-bottom:0.75rem;">'
-    +(strengths.length? strengths.map(function(a){return '<span style="display:inline-block;background:rgba(61,220,151,0.15);color:#3DDC97;border:1px solid rgba(61,220,151,0.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin:2px;">✓ '+a.id+' '+a.name+'</span>';}).join('')
-      :'<span style="font-size:11px;color:rgba(255,255,255,0.4);">Todavía sin áreas sobre el 70%.</span>')
-    +(improvements.length? improvements.map(function(a){return '<span style="display:inline-block;background:rgba(255,92,92,0.12);color:#FF8A8A;border:1px solid rgba(255,92,92,0.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin:2px;">▴ '+a.id+' '+a.name+'</span>';}).join('')
+    +(strengths.length? strengths.map(function(a){return '<span style="display:inline-block;background:#ECFDF5;color:#15803D;border:1px solid #A7F3D0;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin:2px;">✓ '+a.id+' '+a.name+'</span>';}).join('')
+      :'<span style="font-size:11px;color:#52525B;">Todavía sin áreas sobre el 70%.</span>')
+    +(improvements.length? improvements.map(function(a){return '<span style="display:inline-block;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin:2px;">▴ '+a.id+' '+a.name+'</span>';}).join('')
       :'')
     +'</div>'
 
-    +'<div style="background:rgba(255,255,255,0.05);border-radius:10px;padding:10px 12px;">'
-    +'<div style="font-size:10px;letter-spacing:0.1em;color:rgba(255,255,255,0.4);font-weight:700;margin-bottom:6px;">PRÓXIMOS ENFOQUES</div>'
-    +'<ol style="margin:0 0 0 16px;font-size:12px;line-height:1.8;color:rgba(255,255,255,0.85);">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol>'
+    +'<div style="background:#fff;border:1px solid #E4E4E7;border-radius:10px;padding:10px 12px;">'
+    +'<div style="font-size:10px;letter-spacing:0.1em;color:#5B21B6;font-weight:700;margin-bottom:6px;">PRÓXIMOS ENFOQUES</div>'
+    +'<ol style="margin:0 0 0 16px;font-size:12px;line-height:1.8;color:#18181B;">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol>'
     +'</div>'
 
     +'<div style="display:flex;justify-content:flex-end;margin-top:0.75rem;">'
@@ -8246,6 +8245,6 @@ runAIAnalysis = async function(){
   }
 })();
 </script>
-<link rel="stylesheet" href="css/infinity-engine-skin.css?v=20261209skin">
+<link rel="stylesheet" href="css/infinity-engine-skin.css?v=20261211light">
 </body>
 </html>
