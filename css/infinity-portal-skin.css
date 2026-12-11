@@ -14,7 +14,7 @@
 #alice-control-dock button{border-radius:12px}
 @media(max-width:560px){.ax-modes.two{grid-template-columns:1fr}}
 /* ===== INFINITY SKIN (light, stylish) ===== */
-:root{--navy:#7C3AED;--nl:#F5F0FF;--nm:#7C3AED;--nd:#5B21B6;--purple:#7C3AED;--pb:#F5F0FF;--pm:#7C3AED;--gold:#F97316;--gray:#F4F4F5;--border:#E4E4E7;--text:#18181B;--t2:#52525B;--t3:#A1A1AA;--ig:linear-gradient(120deg,#7C3AED,#D946EF 55%,#F97316);--r:12px;--rl:18px}
+:root{--navy:#7C3AED;--nl:#F5F0FF;--nm:#7C3AED;--nd:#5B21B6;--purple:#7C3AED;--pb:#F5F0FF;--pm:#7C3AED;--gold:#C2410C;--gray:#F4F4F5 !important;--border:#E4E4E7 !important;--text:#18181B !important;--t2:#3F3F46 !important;--t3:#52525B !important;--ig:linear-gradient(120deg,#7C3AED,#D946EF 55%,#F97316);--r:12px;--rl:18px}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAFAFB}
 /* top bar */
 .topbar{background:#fff!important;border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(124,58,237,.06);position:relative}
@@ -74,6 +74,10 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;ba
 .claire-toeic-board,.claire-toeic-stem{color:var(--text)!important}.claire-toeic-prompt{color:var(--t2)!important}
 .claire-toeic-passage{background:#F5F0FF!important;color:#4C1D95!important}.claire-toeic-opt{background:#fff!important;border-color:var(--border)!important}.claire-toeic-key{background:#EDE4FF!important;color:#5B21B6!important}
 #alice-companion-card::before{display:none!important}
+#alice-messages > div > div:last-child{background:#F6F3FF !important;color:#18181B !important;border:1px solid #DDD0FF !important}
+#tp-notas .card > div:not(.card-title){background:#F4F4F5 !important;color:#18181B !important;border:1px solid #E4E4E7}
+#tp-notas .card > div:not(.card-title) div{color:#18181B !important}
+#tp-notas .card .card-title{color:#18181B !important}
 /* Alice start screen (ax) on light */
 .ax-hi{color:var(--text)!important}.ax-sub{color:var(--t2)!important}.ax-lb{color:var(--t3)!important}
 .ax-mode{background:#fff!important;border:1px solid var(--border)!important;color:var(--text)!important}
