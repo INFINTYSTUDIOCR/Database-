@@ -240,10 +240,10 @@ body{background:#FAFAFB!important;background-image:none!important;color:#18181B!
 }
 .login-sub{color:#52525B!important}
 .login-title{background:linear-gradient(120deg,#7C3AED,#D946EF 55%,#F97316)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.inp,input.inp,textarea.inp,textarea,#l-user,#l-pass,select{
+.inp,input.inp,textarea.inp,textarea,#l-user,#l-pass,select,input:not([type="checkbox"]):not([type="radio"]),.inf-tb-search,.kh-lib-search{
   background:#fff!important;color:#18181B!important;border:1.5px solid #E4E4E7!important;
 }
-.inp::placeholder,#l-user::placeholder,#l-pass::placeholder{color:#A1A1AA!important}
+.inp::placeholder,#l-user::placeholder,#l-pass::placeholder,input::placeholder,textarea::placeholder,.inf-tb-search::placeholder{color:#71717A!important}
 .btn-outline,.btn-ghost{background:#fff!important;color:#18181B!important;border:1px solid #E4E4E7!important}
 #login-screen{background:radial-gradient(900px 400px at 50% -10%,rgba(217,70,239,.14),transparent),#fff!important}
 .card-title{color:#18181B!important}
