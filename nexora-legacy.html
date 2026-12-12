@@ -14,12 +14,9 @@
 <script src="js/nexora-scenario-bank-data.js?v=20260702restore"></script>
 <script src="js/nexora-scenario-bank.js?v=20260702restore"></script>
 <script src="js/nexora-pack-scenarios.js?v=20261207pack"></script>
-<script src="js/nexora-randomizer.js?v=20261207wire"></script>
-<script src="js/nexora-pack-wire.js?v=20261207facts"></script>
 <script src="js/nexora-pack-join.js?v=20261207pack"></script>
-<script src="js/nexora-presentation-panel.js?v=20261207wire"></script>
 <script src="js/nexora-crm-case.js?v=20261207case"></script>
-<script src="js/nexora-star-panel.js?v=20261207starname"></script>
+<script src="js/nexora-star-panel.js?v=20261207star"></script>
 <script src="js/nexora-scenario-rotate.js?v=20260702restore"></script>
 <script src="js/nexora-stream-voice.js?v=20260702restore"></script>
 <script src="js/ptt-mic.js?v=20261127phone"></script>
@@ -518,7 +515,7 @@ function nexoraTtsPayload(text, profile){
   var procVoice=window.NexoraProcurement&&NexoraProcurement.ttsPayloadFor(text);
   if(procVoice) return procVoice;
   if(profile && profile.voiceLocked && profile.voiceId){
-    return { text:text, voiceId:profile.voiceId, firstName:(profile.speakerName||profile.firstName||'') };
+    return { text:text, voiceId:profile.voiceId, firstName:(profile.firstName||'') };
   }
   if(typeof assignNexoraProfile==='function') assignNexoraProfile(profile);
   var voiceId=(typeof resolveNexoraTtsVoiceId==='function'&&profile)
@@ -708,7 +705,6 @@ function pickScenarioFromConfig(nxConfig,prevId){
     showToast('Scenario pool mismatch — refreshing');
     picked=mergeEngineConfig(NEXORA_SCENARIO_BANK.getFromPool(nxConfig,0),nxConfig);
   }
-  if(picked && window.NexoraPackWire) picked = NexoraPackWire.randomize(picked);
   return picked;
 }
 
@@ -773,48 +769,6 @@ function servicesPoolForIndustry(nxConfig){
   return SERVICES_POOL_BANKING;
 }
 
-function moneyAmount(v){
-  return parseFloat(String(v||'').replace(/[^0-9.]/g,''))||0;
-}
-function populateClientCrm(sc, profile){
-  if(!sc||!profile) return profile;
-  var pool=servicesPoolForIndustry(loadNexoraEngineConfig());
-  if(!sc.crm) sc.crm={};
-  var have=(sc.crm.services&&sc.crm.services.length)?sc.crm.services.slice():(profile.services||[]).map(function(s){
-    return {name:s.name,price:s.price,detail:s.desc||'',status:'Active'};
-  });
-  if(have.length<2){
-    var names={};
-    have.forEach(function(s){ if(s&&s.name) names[s.name]=true; });
-    pool.forEach(function(s){
-      if(!names[s.name]){
-        have.push({name:s.name,price:s.price,detail:s.desc||'',status:'Active'});
-        names[s.name]=true;
-      }
-    });
-  }
-  sc.crm.services=have;
-  profile.services=have.map(function(s){
-    return {name:s.name,price:s.price||'',desc:s.detail||s.desc||'',icon:s.icon||'ti-file-description'};
-  });
-  if(!sc.crm.billing||!sc.crm.billing.statement||!sc.crm.billing.statement.length){
-    var lines=have.map(function(s){
-      return {date:'This cycle',description:s.name,amount:moneyAmount(s.price!=null?s.price:s.price_monthly)};
-    });
-    var total=Math.round(lines.reduce(function(a,b){return a+b.amount;},0)*100)/100;
-    sc.crm.billing=Object.assign({},sc.crm.billing||{},{statement:lines,total_charges:total,balance_due:(sc.crm.billing&&sc.crm.billing.balance_due!=null)?sc.crm.billing.balance_due:total});
-  }
-  if(!sc.crm.payment_methods||!sc.crm.payment_methods.length){
-    sc.crm.payment_methods=[{network:'Visa',last4:profile.ssn4,status:'On file',note:'Card on this account'}];
-  }
-  sc.crm.notes=sc.crm.notes||[];
-  if(!sc.crm.notes.some(function(n){return n&&n.tag==='Account';})){
-    sc.crm.notes.unshift({date:'Account',tag:'Account',text:profile.name+' · '+profile.account+' · '+profile.phone+' · '+profile.address+' · DOB '+profile.dob+' · member since '+profile.memberSince});
-  }
-  profile.total=profile.services.reduce(function(s,x){return s+moneyAmount(x.price);},0);
-  profile.scenario=sc;
-  return profile;
-}
 function genProfile(sc){
   if(sc && sc.profileSeed){
     var p=JSON.parse(JSON.stringify(sc.profileSeed));
@@ -825,7 +779,7 @@ function genProfile(sc){
     if(!p.billingNotes || !p.billingNotes.length) applyScenarioBillingToProfile(p, sc);
     else syncProfileWithScenario(p, sc);
     p.total=(p.services||[]).reduce(function(s,x){return s+parseFloat(String(x.price||'').replace(/[^0-9.]/g,'')||0);},0);
-    return populateClientCrm(sc, p);
+    return p;
   }
   var nxConfig=loadNexoraEngineConfig();
   var id = pickRandomNexoraIdentity();
@@ -852,7 +806,7 @@ function genProfile(sc){
   syncProfileWithScenario(profile, sc);
   if(typeof assignNexoraProfile==='function') assignNexoraProfile(profile);
   profile.total=svcs.reduce(function(s,x){return s+parseFloat(x.price.replace(/[^0-9.]/g,'')||0);},0);
-  return populateClientCrm(sc, profile);
+  return profile;
 }
 
 function personalizeStarInterviewer(sc){
@@ -893,7 +847,7 @@ function restoreNexoraLabScreenUI(screen, sc){
   if(screen==='interview'){
     document.getElementById('interview-screen').style.display='flex';
     document.getElementById('iv-company').textContent=sc.company||sc.title||'Session';
-    document.getElementById('iv-role').textContent=(sc.type==='star_interview'?'S.T.A.R Method Interview Simulation — ':'Interview — ')+(sc.title||'');
+    document.getElementById('iv-role').textContent=(sc.type==='star_interview'?'STAR Interview — ':'Interview — ')+(sc.title||'');
     restoreNexoraLabTimer('iv-timer', _nx.talkSecs);
   } else if(screen==='meeting'){
     document.getElementById('meeting-screen').style.display='flex';
@@ -996,27 +950,10 @@ function nexoraAutoIn(){
   }
   _nx.profile=genProfile(sc);
   if(typeof assignNexoraProfile==='function') assignNexoraProfile(_nx.profile);
-  if(sc.speakerSeed){
-    _nx.profile.voiceId=sc.speakerSeed.voiceId;
-    _nx.profile.voiceAccent=sc.speakerSeed.voiceAccent;
-    _nx.profile.gender=sc.speakerSeed.gender;
-    _nx.profile.speakerName=sc.speakerSeed.firstName;
-    _nx.profile.voiceLocked=true;
-  } else if(sc.profileSeed && sc.profileSeed.voiceId){
-    _nx.profile.voiceId=sc.profileSeed.voiceId;
-    _nx.profile.voiceAccent=sc.profileSeed.voiceAccent;
-    _nx.profile.gender=sc.profileSeed.gender;
-    _nx.profile.voiceLocked=true;
-  }
   _nx.profiles.push(_nx.profile);
   _nx.history=[];_nx.transcript=[];_nx.holdEvents=[];_nx.talkSecs=0;_nx.onHold=false;
   document.getElementById('autoin-screen').style.display='none';
   
-  var rawType = (loadNexoraEngineConfig()||{}).type;
-  if((rawType === 'presentation' || rawType === 'team_meeting') && window.NexoraPresentation){
-    NexoraPresentation.open(sc, rawType);
-    return;
-  }
   var scType = sc.type || 'customer_service';
   if(scType === 'star_interview'){
     showStarInterviewDisplay(sc);
@@ -1034,30 +971,10 @@ function nexoraAutoIn(){
     showMeetingDisplay(sc);
   } else {
     // Call-based: customer service, medical, tourism, finance, etc. → CRM + incoming call
-    if((sc.mode || '') === 'in_person'){
-      openDeskArrival();
-    } else {
-      document.getElementById('empty-state').style.display='flex';
-      document.getElementById('crm-main').style.display='none';
-      showIncomingCall();
-    }
+    document.getElementById('empty-state').style.display='flex';
+    document.getElementById('crm-main').style.display='none';
+    showIncomingCall();
   }
-}
-
-function openDeskArrival(){
-  document.getElementById('incoming-overlay').style.display='none';
-  loadCRM(_nx.profile);
-  document.getElementById('call-badge').style.display='flex';
-  document.getElementById('timer-display').style.display='block';
-  document.getElementById('call-controls').style.display='flex';
-  document.getElementById('call-overlay').style.display='block';
-  document.getElementById('co-name').textContent=_nx.profile.speakerName || _nx.profile.name;
-  document.getElementById('co-status').textContent='At the desk';
-  _nx.callStart=Date.now();
-  _nx.active=true;
-  startTimer();
-  saveNexoraLabRuntime();
-  aliceEnter();
 }
 
 // ── INCOMING CALL ─────────────────────────────────────────────
@@ -1127,7 +1044,6 @@ function loadCRM(p){
   document.getElementById('cl-ssn').textContent='XXXX';
   resetCRMTabs();
   getCRMByIndustry(_nx.scenario, p);
-  if(window.NexoraPackWire) NexoraPackWire.gate(_nx.scenario, p);
 }
 
 function toggleSSN(){
@@ -1520,7 +1436,7 @@ function showStarInterviewDisplay(sc){
   var screen = document.getElementById('interview-screen');
   screen.style.display = 'flex';
   document.getElementById('iv-company').textContent = sc.company || 'Company';
-  document.getElementById('iv-role').textContent = 'S.T.A.R Method Interview Simulation — ' + sc.title;
+  document.getElementById('iv-role').textContent = 'STAR Interview — ' + sc.title;
 
   var participants = document.getElementById('iv-participants');
   participants.innerHTML = '';
@@ -1822,7 +1738,6 @@ function paintCrmFromScenario(sc, p){
     }
     banner.innerHTML = crmScenarioBannerHtml(sc, p);
   }
-  if(window.NexoraPackWire) NexoraPackWire.decorateCrm(sc, p);
 }
 
 function getCRMByIndustry(sc, p){
