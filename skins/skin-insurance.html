@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexora Insurance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="nexora-chrome.css"></head><body>
+<div class="top"><img src="nexora-logo.png" alt="Nexora"><div class="brand">NEXORA INSURANCE<small>POLICY DESK</small></div><div class="tr"><span class="dot"></span>Renewal · fault review</div></div>
+<div class="call"><div class="ph"><i class="ti ti-phone"></i><span id="phn"></span></div><button class="btn pri"><i class="ti ti-search"></i>Find policy</button><span class="live"><span class="dot"></span>Call active · recorded</span><span class="tm" id="tm">0:00</span><div class="ctl"><button class="btn org"><i class="ti ti-player-pause"></i>Hold</button><button class="btn pur"><i class="ti ti-arrow-right"></i>Underwriting</button><button class="btn red"><i class="ti ti-phone-off"></i>End Call</button></div></div>
+<div class="alert" id="alert"><i class="ti ti-alert-triangle"></i><span id="alertTxt"></span></div>
+<div class="main"><div class="side" id="side"></div><div class="content"><div class="tabs" id="tabs"></div><div class="body" id="body"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+var SC=null,C={},R={},B={},V={pol:0,dob:0},FILE=0,TELE=0,SUR=0,TAB='cover';
+function $(i){return document.getElementById(i)}
+function T(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(T.h);T.h=setTimeout(function(){t.classList.remove('on')},2200)}
+function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+var s0=0;setInterval(function(){s0++;if($('tm'))$('tm').textContent=Math.floor(s0/60)+':'+('0'+s0%60).slice(-2)},1000);
+function verified(){return V.pol&&V.dob}
+function line(type){return (B.statement||[]).filter(function(l){return l.type===type})[0]}
+function base(){var r=line('premium');return r?r.amount:0}
+function sur(){if(SUR)return 0;var r=line('surcharge');return r?r.amount:0}
+function fee(){var r=line('fee');return r?r.amount:0}
+function off(){return TELE?Math.round(base()*0.1*100)/100:0}
+function due(){return base()-off()+sur()+fee()}
+function K(ic,g,l,v,s){return '<div class="kpi"><div class="ki '+g+'"><i class="ti '+ic+'"></i></div><div><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div></div>'}
+function render(){
+ var dob=(C.identity_verification&&C.identity_verification.expected&&C.identity_verification.expected.dob)||C.dob||'';
+ var claim=(R.notes&&R.notes[0])||{text:'',date:'',author:''};
+ $('phn').textContent=C.phone||'';
+ $('alert').className='alert'+(SUR?' ok':'');
+ $('alertTxt').textContent=SUR?'Surcharge marked for removal. Subrogation still has to finish.':((SC&&SC.brief&&SC.brief.reason)||'');
+ $('side').innerHTML='<div class="sh"><h2>'+(C.name||'')+'</h2><p>'+(C.account||'')+'</p><span class="pill">'+(C.segment||'Policy')+'</span></div><div class="sb">'
+  +'<div class="f"><div class="fl">Phone</div><div class="fv">'+(C.phone||'')+'</div></div>'
+  +'<div class="f"><div class="fl">Address</div><div class="fv">'+(C.address||'')+'</div></div>'
+  +'<div class="f"><div class="fl">Insured since</div><div class="fv">'+(C.member_since||C.memberSince||'')+'</div></div>'
+  +'<div class="fl" style="margin-top:14px">Verify before the premium</div><div class="vk">'
+  +'<div class="vr '+(V.pol?'on':'')+'" onclick="V.pol=V.pol?0:1;render()"><i class="ti ti-'+(V.pol?'check':'square')+'"></i>Policy number matches</div>'
+  +'<div class="vr '+(V.dob?'on':'')+'" onclick="V.dob=V.dob?0:1;render()"><i class="ti ti-'+(V.dob?'check':'square')+'"></i>Date of birth matches · '+dob+'</div></div>'
+  +'<div class="f"><div class="fl">Mood</div><div class="fv">'+((C.persona&&C.persona.mood)||'')+'</div></div></div>';
+ var tabs=[['cover','ti-shield','Coverages'],['premium','ti-receipt','Premium'],['claim','ti-file-search','Claim']];
+ $('tabs').innerHTML=tabs.map(function(t){return '<div class="tab '+(TAB===t[0]?'on':'')+'" onclick="TAB=\''+t[0]+'\';render()"><i class="ti '+t[1]+'"></i>'+t[2]+'</div>'}).join('');
+ var html='';
+ if(TAB==='cover'){
+  html='<div class="kpis">'+((R.services||[]).slice(0,4).map(function(s,i){return K('ti-shield',['g1','g2','g3','g4'][i],s.name,s.status,s.detail)})).join('')+'</div>';
+ }
+ if(TAB==='premium'){
+  html='<div class="hero"><small>6-month renewal · due '+(B.due_date||'')+'</small><h3>'+(verified()?money(due()):'Verify')+'</h3><p>Base '+money(base())+(off()?' · telematics −'+money(off()):'')+' · surcharge '+(SUR?'removed':money(sur()))+' · fee '+money(fee())+'</p></div>'
+   +'<table><tr><th>Line</th><th class="r">Amount</th></tr><tr><td>Base premium</td><td class="r"><b>'+money(base())+'</b></td></tr>'+(off()?'<tr><td>Telematics −10%</td><td class="r"><b>−'+money(off())+'</b></td></tr>':'')+'<tr><td>At-fault surcharge</td><td class="r"><b>'+(SUR?'Removed':money(sur()))+'</b></td></tr><tr><td>Installment fee</td><td class="r"><b>'+money(fee())+'</b></td></tr></table>'
+   +'<div class="acts"><button class="btn out" '+(verified()&&!TELE?'':'disabled')+' onclick="tele()">Offer telematics −10%</button><button class="btn pri" '+(verified()&&FILE&&!SUR?'':'disabled')+' onclick="lift()">Remove the surcharge</button></div>'+(verified()?'':'<p class="rd" style="margin-top:10px">The breakdown stays closed until the policy and the date of birth match.</p>');
+ }
+ if(TAB==='claim'){
+  html='<div class="card"><div class="kl">'+claim.date+' · '+claim.author+'</div><p style="margin-top:8px">'+claim.text+'</p>'+(FILE?'<p style="margin-top:10px"><span class="b ok">Police report</span> The other driver was cited. Subrogation is open. The 50% fault can come off.</p>':'')+'<div class="acts"><button class="btn pri" '+(verified()&&!FILE?'':'disabled')+' onclick="openFile()"><i class="ti ti-folder-open"></i>Open the fault file</button></div></div>';
+ }
+ $('body').innerHTML=html;
+}
+function openFile(){if(!verified())return;FILE=1;TAB='claim';render();T('Fault file opened. The other driver was cited.');}
+function tele(){if(!verified())return;TELE=1;render();T('Telematics discount applied to the base.');}
+function lift(){if(!verified()||!FILE)return;SUR=1;render();T('Surcharge marked for removal.');}
+function nxApply(sc){if(!sc||!sc.crm)return;SC=sc;C=sc.customer||{};R=sc.crm;B=R.billing||{};V={pol:0,dob:0};FILE=0;TELE=0;SUR=0;TAB='cover';render();}
+window.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='nexora-scenario')nxApply(d.scenario);});
+render();
+</script></body></html>

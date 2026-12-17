@@ -16,6 +16,8 @@
 <script src="js/nexora-pack-scenarios.js?v=20261207pack"></script>
 <script src="js/nexora-pack-join.js?v=20261207pack"></script>
 <script src="js/nexora-crm-case.js?v=20261207case"></script>
+<script src="js/nexora-case-roll.js?v=20261217claude"></script>
+<script src="js/nexora-skin-mount.js?v=20261217claude"></script>
 <script src="js/nexora-star-panel.js?v=20261207star"></script>
 <script src="js/nexora-scenario-rotate.js?v=20260702restore"></script>
 <script src="js/nexora-stream-voice.js?v=20260702restore"></script>
@@ -598,6 +600,7 @@ function getNexoraDemoSessionId(){
 
 document.addEventListener('DOMContentLoaded', function(){
   clearNexoraDemoFlagsIfPortal();
+  try { if (new URLSearchParams(location.search).get('nxfix') === '1') return; } catch (e) {}
   if(isNexoraPublicDemo()) return;
   if(typeof getAuthToken === 'function' && !getAuthToken()){
     var gate = document.createElement('div');
@@ -1191,6 +1194,7 @@ function endInterview(){
 
 // ── MEETING DISPLAY ───────────────────────────────────────────
 function showMeetingDisplay(sc){
+  if(window.mountNexoraSkin && mountNexoraSkin(Object.assign({}, sc||{}, {type:'meeting'}))) return;
   var screen = document.getElementById('meeting-screen');
   screen.style.display = 'flex';
   document.getElementById('mt-title').textContent = sc.title;
@@ -1286,6 +1290,7 @@ function isNexoraReplyIncomplete(text, scType){
 
 // ── CORPORATE DISPLAY ─────────────────────────────────────────
 function showCorporateDisplay(sc){
+  if(window.mountNexoraSkin && mountNexoraSkin(Object.assign({}, sc||{}, {type:'corporate'}))) return;
   var screen = document.getElementById('corporate-screen');
   screen.style.display = 'flex';
   document.getElementById('corp-title').textContent = sc.title;
@@ -1429,6 +1434,7 @@ function endStakeholder(){
 
 // ── STAR INTERVIEW DISPLAY ────────────────────────────────────
 function showStarInterviewDisplay(sc){
+  if(window.mountNexoraSkin && mountNexoraSkin(Object.assign({}, sc||{}, {type:'star_interview'}))) return;
   if(window.NexoraStarPanel){
     NexoraStarPanel.open(sc||{});
     return;
@@ -1741,6 +1747,10 @@ function paintCrmFromScenario(sc, p){
 }
 
 function getCRMByIndustry(sc, p){
+  if(window.mountNexoraSkin && mountNexoraSkin(sc)){
+    if(p) p.skinMounted=true;
+    return;
+  }
   paintCrmFromScenario(sc, p);
   applyCrmScenarioVisuals(sc, p);
 }

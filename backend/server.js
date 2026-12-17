@@ -2666,6 +2666,70 @@ app.post('/demo/stream', async (req, res) => {
   }
 });
 
+const nexoraCaseHits = new Map();
+function nexoraCaseAllowed(ip) {
+  const now = Date.now();
+  const recent = (nexoraCaseHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+  if (recent.length >= 60) return false;
+  recent.push(now);
+  nexoraCaseHits.set(ip, recent);
+  return true;
+}
+function nexoraCaseSchema(skin) {
+  const common = 'customer: {name, phone, email, address, account, dob YYYY-MM-DD, member_since YYYY-MM, segment, persona:{mood}}. brief: {reason, opening_line, wants}. title: short. id: a new id, never cs-01.';
+  if (skin === 'airline') return common + ' crm.trip: {airline, flight, from, fromName, to, toName, status, statusDetail, seat, bag, cabin, pnr, alts:[[flight, when, route, seats, price]]}. crm.services: [{name, detail, status, confirmation}]. crm.billing: {total_charges, payments_total, balance_due, taxes:[{name, rate, amount}], statement:[{date, type, description, amount}]}. crm.payment_methods: [{network, last4, expires, note}]. crm.notes: [{date, author, tag, text}]. A flight problem only: delayed, cancelled, oversold, or booked on the wrong date.';
+  if (skin === 'clinic') return common + ' crm.visit: {summary, doctor, when, time, rx}. crm.plan: {memberId, group, copay, deductible, met, oop, oopMet}. crm.services: [{name, detail, status}]. crm.billing: {balance_due, due_date, payments_total, taxes:[{name, rate, amount}], statement:[{date, type, description, amount}]}. crm.payment_methods: [{network, last4, expires, note}]. crm.notes: [{date, author, tag, text}]. A clinic problem only: book, cancel, reschedule, find a doctor, pharmacy, refill, or look up a prescription.';
+  if (skin === 'appliance') return common + ' crm.services: [{name, detail, status, price_monthly}]. crm.billing: {failed, payments_total, balance_due, statement:[{date, type, description, amount}]}. The failed value must be a word that appears in the broken item description. One line is type shipping. crm.payment_methods: [{network, last4, note}]. crm.notes: [{date, author, tag, text}]. brief.customer_stance. A broken appliance only. The return window is closed and the warranty is open.';
+  if (skin === 'rental') return common + ' customer.license4: 4 digits. mode: in_person. crm.reservation: {confirmation, vehicle_booked, vehicle_on_lot, vehicle_upgrade, vehicle_compact, pickup, return, location, rate_booked, rate_offered, rate_compact, days, hold, card, corp_code, additional_driver}. Numbers are plain numbers. crm.payment_methods: [{network, last4, note}]. crm.notes: [{date, author, tag, text}]. The reserved class is gone and a bigger car is on the lot.';
+  if (skin === 'hotel') return common + ' mode: in_person. customer.confirmation. customer.loyalty: {tier, points, stays}. crm.reservation: {guests, booked_via, check_in YYYY-MM-DD, check_out YYYY-MM-DD, nights, room_type}. room_type must be exactly one of: Standard Double, Deluxe Ocean, Executive Suite. A front-desk problem only.';
+  if (skin === 'insurance') return common + ' crm.services: 3 or 4 of {name, status, detail}. crm.billing: {due_date YYYY-MM-DD, statement:[{type, description, amount, date}]}. statement must include type premium, type surcharge, and type fee. crm.notes: [{date, author, text}]. A policy problem only: renewal, surcharge, or an open claim.';
+  return common + ' crm.services: at least 2 of {name, status, detail, price_monthly}. price_monthly is a number. crm.billing: {payments_total, due_date, taxes:[{name, rate}], statement:[{date, type, description, amount, taxable}]}. taxable is true or false. Put ERROR in one description if a charge is wrong. crm.payment_methods: [{last4, expires, note, network}]. crm.notes: [{author, date, text, tag}]. crm.changes: [{date, text, type}]. policies: an array of short rules. The problem belongs to the named industry.';
+}
+function nexoraCaseJson(text) {
+  const raw = String(text || '').trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '');
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('Claude did not return a case');
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+app.post('/demo/nexora-case', async (req, res) => {
+  try {
+    if (!process.env.ANTHROPIC_API_KEY) {
+      return res.status(503).json({ error: 'claude_unavailable', message: 'Claude is not configured on this server.' });
+    }
+    const ip = getClientIp(req);
+    if (!nexoraCaseAllowed(ip)) {
+      return res.status(429).json({ error: 'limit', message: 'Too many cases this hour.' });
+    }
+    const industry = String((req.body && req.body.industry) || '').trim();
+    const skin = String((req.body && req.body.skin) || 'desk').trim();
+    const avoid = String((req.body && req.body.avoid) || '').trim().slice(0, 180);
+    if (!industry) return res.status(400).json({ error: 'missing_industry', message: 'Missing industry.' });
+    const data = await claudeCall({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 1800,
+      system: 'You write one customer-service case for Nexora. Invent a new person and a new problem every time. Reply with one JSON object and nothing else. No markdown.',
+      messages: [{
+        role: 'user',
+        content: 'Industry: ' + industry + '.\nScreen: ' + skin + '.\nDo not reuse this title: ' + (avoid || 'none') + '.\n' + nexoraCaseSchema(skin)
+      }]
+    });
+    const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+    const scenario = nexoraCaseJson(text);
+    if (!scenario || !scenario.crm || !(scenario.customer && scenario.customer.name)) {
+      return res.status(502).json({ error: 'bad_case', message: 'Claude returned a case the screen cannot open.' });
+    }
+    scenario.industry = scenario.industry || industry;
+    scenario.type = scenario.type || 'customer_service';
+    scenario.module = scenario.module || 'customer_service';
+    return res.json({ scenario, model: 'claude' });
+  } catch (err) {
+    console.error('Nexora case error:', err.message);
+    return res.status(502).json({ error: 'claude_failed', message: err.message || 'Claude did not return a case.' });
+  }
+});
+
 app.post('/demo/nexora-lab/stream', async (req, res) => {
   try {
     const { demoSessionId, ...body } = req.body || {};
