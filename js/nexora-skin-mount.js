@@ -226,32 +226,7 @@
     var hit = choose(sc || {});
     if (!hit) return false;
     var el = frame();
-    var key = skinKey(hit.file);
-    g.__nxCaseSeq = (g.__nxCaseSeq || 0) + 1;
-    var seq = g.__nxCaseSeq;
-    if (key && g.NexoraCaseRoll && g.NexoraCaseRoll.ask) {
-      el.style.visibility = 'hidden';
-      veil(true, 'Claude está armando el caso');
-      rollNote('Claude está armando el caso');
-      g.NexoraCaseRoll.ask(hit.industry, key, g.__nexoraLastTitle || '').then(function (fresh) {
-        if (seq !== g.__nxCaseSeq) return;
-        hit.scenario = fresh;
-        g.__nexoraLastTitle = fresh.title || '';
-        deliver(el, hit);
-        veil(false);
-        rollNote((fresh.title || hit.industry || '') );
-      }).catch(function (err) {
-        if (seq !== g.__nxCaseSeq) return;
-        veil(true, (err && err.message) || 'Claude no respondió');
-        rollNote((err && err.message) || 'Claude no respondió');
-      });
-      g.__nexoraSkinHit = { file: hit.file, native: NATIVE[hit.file] || '', industry: hit.industry || '', title: '' };
-      var legacyWait = document.getElementById('crm-main');
-      if (legacyWait) legacyWait.style.display = 'none';
-      var emptyWait = document.getElementById('empty-state');
-      if (emptyWait) emptyWait.style.display = 'none';
-      return true;
-    }
+    veil(false);
     deliver(el, hit);
     var legacy = document.getElementById('crm-main');
     if (legacy) legacy.style.display = 'none';
