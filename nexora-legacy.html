@@ -18,7 +18,7 @@
 <script src="js/nexora-crm-case.js?v=20261207case"></script>
 <script src="js/nexora-case-roll.js?v=20261217claude"></script>
 <script src="js/nexora-skin-mount.js?v=20261217fijo"></script>
-<script src="js/nexora-star-panel.js?v=20261207star"></script>
+<script src="js/nexora-star-panel.js?v=20261217wire"></script>
 <script src="js/nexora-scenario-rotate.js?v=20260702restore"></script>
 <script src="js/nexora-stream-voice.js?v=20260702restore"></script>
 <script src="js/ptt-mic.js?v=20261127phone"></script>
@@ -296,7 +296,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--off);color:var(--
 </div>
 
 
-<div id="star-panel" style="display:none;position:fixed;inset:0;z-index:60;background:#F7F5FC;overflow:auto;"></div>
+<div id="star-panel" style="display:none;position:fixed;inset:0;z-index:100003;background:#F7F5FC;overflow:auto;"></div>
 
 <!-- INTERVIEW DISPLAY -->
 <div id="interview-screen" style="display:none;position:fixed;inset:0;background:#1a1a2e;z-index:50;flex-direction:column;">
@@ -601,6 +601,7 @@ function getNexoraDemoSessionId(){
 document.addEventListener('DOMContentLoaded', function(){
   clearNexoraDemoFlagsIfPortal();
   try { if (new URLSearchParams(location.search).get('nxfix') === '1') return; } catch (e) {}
+  try { if (new URLSearchParams(location.search).get('nxstar') === '1') return; } catch (e) {}
   if(isNexoraPublicDemo()) return;
   if(typeof getAuthToken === 'function' && !getAuthToken()){
     var gate = document.createElement('div');
@@ -1434,7 +1435,6 @@ function endStakeholder(){
 
 // ── STAR INTERVIEW DISPLAY ────────────────────────────────────
 function showStarInterviewDisplay(sc){
-  if(window.mountNexoraSkin && mountNexoraSkin(Object.assign({}, sc||{}, {type:'star_interview'}))) return;
   if(window.NexoraStarPanel){
     NexoraStarPanel.open(sc||{});
     return;

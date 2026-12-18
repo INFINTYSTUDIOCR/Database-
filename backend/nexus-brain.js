@@ -119,6 +119,114 @@ async function brainSetLLM(hash, tutor, intent, userMessage, reply, extra) {
   });
 }
 
+function isQuestionLine(text) {
+  const t = String(text || '').trim();
+  if (!t) return false;
+  return /^¿/.test(t) || /[?？]\s*$/.test(t);
+}
+
+function questionClipLanguage(text, languageCode) {
+  const raw = String(languageCode || '').toLowerCase().trim();
+  if (raw.startsWith('es')) return 'es';
+  if (raw.startsWith('en')) return 'en';
+  if (raw && raw !== 'auto') return raw.slice(0, 12);
+  return /[¿¡]/.test(String(text || '')) ? 'es' : 'en';
+}
+
+function clipKey(text, voiceId, languageCode) {
+  if (!text || !voiceId) return null;
+  const norm = normalizeBrainText(text);
+  if (!norm || norm.length < 8) return null;
+  const language = questionClipLanguage(text, languageCode);
+  return { hash: brainHash(['clip', voiceId, language, norm]), language };
+}
+
+async function readClip(prefix, key) {
+  const row = await brainGetRow(prefix, key.hash);
+  if (!row?.audioB64) return null;
+  try {
+    const buf = Buffer.from(row.audioB64, 'base64');
+    if (buf.length > 100) return { buf, row };
+  } catch (e) { /* generate again */ }
+  return null;
+}
+
+async function brainGetClip(text, voiceId, languageCode) {
+  const key = clipKey(text, voiceId, languageCode);
+  if (!key) return { hit: false, hash: null };
+  const found = await readClip('BRAIN-CLIP', key);
+  if (found) {
+    await brainRecordStat('tts', true);
+    const hits = (found.row.hits || 0) + 1;
+    brainSetRow('BRAIN-CLIP', key.hash, { ...found.row, hits }).catch(() => {});
+    return { hit: true, hash: key.hash, buffer: found.buf, language: key.language };
+  }
+  return { hit: false, hash: key.hash, language: key.language };
+}
+
+async function brainSetClip(hash, text, voiceId, buffer, languageCode) {
+  if (!hash || !buffer || !Buffer.isBuffer(buffer)) return;
+  const b64 = buffer.toString('base64');
+  if (b64.length > BRAIN_TTS_MAX_B64) {
+    console.warn('brainSetClip: skip oversized audio', b64.length);
+    return;
+  }
+  await brainSetRow('BRAIN-CLIP', hash, {
+    kind: 'clip',
+    voiceId,
+    language: questionClipLanguage(text, languageCode),
+    text: String(text || '').slice(0, 2000),
+    audioB64: b64,
+    hits: 0,
+    createdAt: new Date().toISOString()
+  });
+}
+
+function questionClipKey(text, voiceId, languageCode) {
+  if (!isQuestionLine(text) || !voiceId) return null;
+  const norm = normalizeBrainText(text);
+  if (!norm) return null;
+  const language = questionClipLanguage(text, languageCode);
+  return { hash: brainHash(['question', voiceId, language, norm]), language };
+}
+
+async function brainGetQuestion(text, voiceId, languageCode) {
+  const key = questionClipKey(text, voiceId, languageCode);
+  if (!key) return { hit: false, hash: null };
+  const row = await brainGetRow('BRAIN-Q', key.hash);
+  if (row?.audioB64) {
+    try {
+      const buf = Buffer.from(row.audioB64, 'base64');
+      if (buf.length > 100) {
+        await brainRecordStat('tts', true);
+        const hits = (row.hits || 0) + 1;
+        brainSetRow('BRAIN-Q', key.hash, { ...row, hits }).catch(() => {});
+        return { hit: true, hash: key.hash, buffer: buf, hits, language: key.language };
+      }
+    } catch (e) { /* generate again */ }
+  }
+  return { hit: false, hash: key.hash, language: key.language };
+}
+
+async function brainSetQuestion(hash, text, voiceId, buffer, languageCode) {
+  if (!hash || !buffer || !Buffer.isBuffer(buffer)) return;
+  const b64 = buffer.toString('base64');
+  if (b64.length > BRAIN_TTS_MAX_B64) {
+    console.warn('brainSetQuestion: skip oversized audio', b64.length);
+    return;
+  }
+  const language = questionClipLanguage(text, languageCode);
+  await brainSetRow('BRAIN-Q', hash, {
+    kind: 'question',
+    voiceId,
+    language,
+    text: String(text || '').slice(0, 2000),
+    audioB64: b64,
+    hits: 0,
+    createdAt: new Date().toISOString()
+  });
+}
+
 async function brainGetTTS(cleanText, voiceId, languageCode) {
   if (!cleanText || !voiceId) return { hit: false, hash: null };
   const hash = brainHash(['tts', voiceId, languageCode || 'auto', cleanText]);
@@ -196,6 +304,13 @@ module.exports = {
   brainSetLLM,
   brainGetTTS,
   brainSetTTS,
+  brainGetQuestion,
+  brainSetQuestion,
+  brainGetClip,
+  brainSetClip,
+  isQuestionLine,
+  questionClipKey,
+  clipKey,
   brainGetStats,
   writeBrainSSE,
   llmCacheKey

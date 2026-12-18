@@ -16,6 +16,7 @@ const { registerSimulationAccess } = require('./simulation-access');
 const WaFaq = require('./wa-faq');
 const KamukEnglishLock = require('./kamuk-english-lock');
 const NexoraProcurement = require('./nexora-procurement');
+const NexoraStar = require('./nexora-star');
 const JosueExamen = require('./josue-examen');
 const { AsyncLocalStorage } = require('async_hooks');
 
@@ -1855,7 +1856,8 @@ function getDemoTtsAllowlist() {
     nd.cs_client?.voiceId,
     'r1KmysJdVYZjJCm4mL3b', 'NoOVOzCQFLOvtsMoNcdT', 'bfGb7JTLUnZebZRiFYyq',
     '1a0nAYA3FcNQcMMfbddY', 'NyZqLdjqUb8SpOUKIlWT', 'ztyYYqlYMny7nllhThgo',
-    'NIkIuJZ8oQMuKZqwKtnm', '8WqHCYyrnUqoK70Px5EJ', 'b4XCIIupgo5eH7TxhBNk'
+    'NIkIuJZ8oQMuKZqwKtnm', '8WqHCYyrnUqoK70Px5EJ', 'b4XCIIupgo5eH7TxhBNk',
+    'eVKQybPTL0poBPxBa8L6', 'KeMlo4IJd6GMKdqA5lLY', 'IP2syKL31S2JthzSSfZH', 'k6aNMn2EN3T8vpJSBhQw'
   ].filter(Boolean));
 }
 
@@ -2727,6 +2729,53 @@ app.post('/demo/nexora-case', async (req, res) => {
   } catch (err) {
     console.error('Nexora case error:', err.message);
     return res.status(502).json({ error: 'claude_failed', message: err.message || 'Claude did not return a case.' });
+  }
+});
+
+NexoraStar.register(app, { claudeCall, getClientIp });
+
+const NEXORA_PANEL_VOICES = new Set([
+  '8WqHCYyrnUqoK70Px5EJ', 'NyZqLdjqUb8SpOUKIlWT',
+  'NIkIuJZ8oQMuKZqwKtnm', '1a0nAYA3FcNQcMMfbddY',
+  'b4XCIIupgo5eH7TxhBNk', 'ztyYYqlYMny7nllhThgo',
+  'IP2syKL31S2JthzSSfZH', 'k6aNMn2EN3T8vpJSBhQw',
+  'eVKQybPTL0poBPxBa8L6', 'KeMlo4IJd6GMKdqA5lLY'
+]);
+const nexoraVoiceNew = new Map();
+function nexoraVoiceAllowed(ip) {
+  const now = Date.now();
+  const recent = (nexoraVoiceNew.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+  if (recent.length >= 40) return false;
+  recent.push(now);
+  nexoraVoiceNew.set(ip, recent);
+  return true;
+}
+
+app.post('/demo/nexora-voice', async (req, res) => {
+  try {
+    const text = String((req.body && req.body.text) || '').trim().slice(0, 400);
+    const voiceId = String((req.body && req.body.voiceId) || '').trim();
+    if (!text || !NEXORA_PANEL_VOICES.has(voiceId)) {
+      return res.status(400).json({ error: 'bad_voice', message: 'Missing line.' });
+    }
+    const saved = await Brain.brainGetClip(text, voiceId, 'en');
+    if (saved.hit) {
+      res.set('Content-Type', 'audio/mpeg');
+      res.set('X-Cache', 'HIT');
+      return res.send(saved.buffer);
+    }
+    const ip = getClientIp(req);
+    if (!nexoraVoiceAllowed(ip)) {
+      return res.status(429).json({ error: 'limit', message: 'Too many new voices this hour.' });
+    }
+    const made = await getOrCreateTtsAudio(text, voiceId, 'Nexora voice', NEXORA_TTS_VOICE);
+    if (saved.hash && made.buffer) await Brain.brainSetClip(saved.hash, text, voiceId, made.buffer, 'en');
+    res.set('Content-Type', 'audio/mpeg');
+    res.set('X-Cache', made.cache === 'MISS' ? 'MISS' : 'HIT');
+    return res.send(made.buffer);
+  } catch (err) {
+    console.error('Nexora voice error:', err.message);
+    return res.status(502).json({ error: 'voice_failed', message: err.message || 'ElevenLabs did not speak.' });
   }
 });
 
@@ -4871,9 +4920,16 @@ async function getOrCreateTtsAudio(text, voiceId, label, opts = {}) {
     return { buffer: ttsCache.get(cacheKey), cache: 'RAM', clean };
   }
 
+  const savedQuestion = await Brain.brainGetQuestion(clean, voiceId, elevenLang);
+  if (savedQuestion.hit) {
+    cacheTTS(cacheKey, savedQuestion.buffer);
+    return { buffer: savedQuestion.buffer, cache: 'HIT', clean };
+  }
+
   const brainTts = await Brain.brainGetTTS(clean, voiceId, brainLang);
   if (brainTts.hit) {
     cacheTTS(cacheKey, brainTts.buffer);
+    if (savedQuestion.hash) await Brain.brainSetQuestion(savedQuestion.hash, clean, voiceId, brainTts.buffer, elevenLang);
     return { buffer: brainTts.buffer, cache: 'HIT', clean };
   }
 
@@ -4908,6 +4964,7 @@ async function getOrCreateTtsAudio(text, voiceId, label, opts = {}) {
   const buf = Buffer.from(await r.arrayBuffer());
   cacheTTS(cacheKey, buf);
   if (brainTts.hash) await Brain.brainSetTTS(brainTts.hash, clean, voiceId, buf, brainLang);
+  if (savedQuestion.hash) await Brain.brainSetQuestion(savedQuestion.hash, clean, voiceId, buf, elevenLang);
   return { buffer: buf, cache: 'MISS', clean };
 }
 
